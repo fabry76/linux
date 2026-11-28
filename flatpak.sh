@@ -158,17 +158,10 @@ flatpak install \
 ###############################################
 # ONLYOFFICE desktop theme
 ###############################################
-if [[ "$INSTALL_OFFICE" == "1" && "$DESKTOP_ENV" == "kde" ]]; then
-    run_as_user flatpak override \
-        --user \
-        --env=GTK_THEME=Breeze \
-        org.onlyoffice.desktopeditors
-fi
-
-if [[ "$INSTALL_OFFICE" == "1" && "$DESKTOP_ENV" == "gnome" ]]; then
-    run_as_user flatpak override \
-        --user \
-        --env=GTK_THEME=Adwaita \
+if [[ "$INSTALL_OFFICE" == "1" ]]; then
+    run_as_user flatpak override --user \
+        --unset-env=GTK_THEME \
+        --env=GTK_USE_PORTAL=1 \
         org.onlyoffice.desktopeditors
 fi
 
