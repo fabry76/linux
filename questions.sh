@@ -67,29 +67,15 @@ ask_browsers() {
 }
 
 ###############################################
-# Flatpak support
-###############################################
-
-ask_flatpak() {
-    while :; do
-        read -rp "Do you want to install Flatpak support? (Y/n): " INSTALL_FLATPAK
-        INSTALL_FLATPAK="${INSTALL_FLATPAK:-Y}"
-        [[ "$INSTALL_FLATPAK" =~ ^([Yy]|[Nn])$ ]] && break
-        echo "Please answer y or n."
-    done
-    echo
-}
-
-###############################################
-# Nextcloud Office
+# Office suite
 ###############################################
 
 ask_office() {
     while :; do
-        read -rp "Do you want to install Nextcloud Office? (Y/n): " INSTALL_OFFICE
-        INSTALL_OFFICE="${INSTALL_OFFICE:-Y}"
-        [[ "$INSTALL_OFFICE" =~ ^([Yy]|[Nn])$ ]] && break
-        echo "Please answer y or n."
+        read -rp "Which office suite do you wish to install? (1=ONLYOFFICE, 2=Nextcloud Office, 3=None) [2]: " INSTALL_OFFICE
+        INSTALL_OFFICE="${INSTALL_OFFICE:-2}"
+        [[ "$INSTALL_OFFICE" =~ ^[123]$ ]] && break
+        echo "Please choose 1, 2, or 3."
     done
     echo
 }
@@ -245,11 +231,11 @@ run_installer_questions() {
         ask_browsers
     fi
 
-    # Ubuntu uses Snap applications instead of Flatpak
+    # Ubuntu uses Snap applications instead of Flatpak.
     if [[ "$DISTRO" == "ubuntu" ]]; then
         INSTALL_FLATPAK="n"
     else
-        ask_flatpak
+        INSTALL_FLATPAK="y"
     fi
 
     ask_office

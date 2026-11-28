@@ -7,6 +7,7 @@ export DEBIAN_FRONTEND=noninteractive
 # Arguments and environment validation
 ###############################################
 TARGET_USER="${1:?Missing TARGET_USER (first argument)}"
+INSTALL_OFFICE="${2:-3}"
 DESKTOP_CHOICE="${DESKTOP_CHOICE:?DESKTOP_CHOICE is not defined}"
 
 case "$DESKTOP_CHOICE" in
@@ -139,6 +140,10 @@ case "$DESKTOP_ENV" in
         )
         ;;
 esac
+
+if [[ "$INSTALL_OFFICE" == "1" ]]; then
+    FLATPAK_APPS+=("org.onlyoffice.desktopeditors")
+fi
 
 ###############################################
 # Install Flatpak applications

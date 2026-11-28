@@ -120,13 +120,13 @@ case "$DESKTOP_CHOICE" in
     1)
         echo
         echo "Installing KDE Plasma..."
-        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER" "$INSTALL_FLATPAK"
+        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
         ;;
 
     2)
         echo
         echo "Installing GNOME..."
-        bash "$SCRIPT_DIR/gnome.sh" "$TARGET_USER" "$INSTALL_FLATPAK"
+        bash "$SCRIPT_DIR/gnome.sh" "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
         ;;
 esac
 
@@ -229,9 +229,21 @@ done
 ###############################################
 # Office
 ###############################################
-if [[ "$INSTALL_OFFICE" =~ ^[Yy]$ ]]; then
-    bash "$SCRIPT_DIR/nextcloud.sh"
-fi
+case "$INSTALL_OFFICE" in
+    1)
+        echo "ONLYOFFICE installation delegated to the desktop setup."
+        ;;
+    2)
+        bash "$SCRIPT_DIR/nextcloud.sh"
+        ;;
+    3)
+        echo "Skipping office suite installation."
+        ;;
+    *)
+        echo "ERROR: Unsupported office suite choice: $INSTALL_OFFICE" >&2
+        exit 1
+        ;;
+esac
 
 ###############################################
 # Visual Studio Code
