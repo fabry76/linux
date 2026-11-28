@@ -72,10 +72,16 @@ ask_browsers() {
 
 ask_office() {
     while :; do
-        read -rp "Which office suite do you wish to install? (1=ONLYOFFICE, 2=Nextcloud Office, 3=None) [2]: " INSTALL_OFFICE
+        echo "Which office suite would you like to install?"
+        echo "1) ONLYOFFICE"
+        echo "2) Nextcloud Office"
+        echo "3) None"
+        echo
+        echo "Please enter 1 for ONLYOFFICE, 2 for Nextcloud Office, or 3 for none."
+        echo
+        read -rp "Selection [2]: " INSTALL_OFFICE
         INSTALL_OFFICE="${INSTALL_OFFICE:-2}"
         [[ "$INSTALL_OFFICE" =~ ^[123]$ ]] && break
-        echo "Please choose 1, 2, or 3."
     done
     echo
 }
