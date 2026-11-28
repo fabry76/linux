@@ -84,6 +84,55 @@ for desktop_file in "$HOME/Git/linux/etc/dot_desktop/"*; do
 done
 
 ###############################################
+# ONLYOFFICE Snap launcher
+###############################################
+if command -v snap >/dev/null 2>&1 && \
+   snap list onlyoffice-desktopeditors >/dev/null 2>&1; then
+
+	echo "ONLYOFFICE Snap detected."
+
+	SNAP_DESKTOP_DIR="/var/lib/snapd/desktop/applications"
+
+	ONLYOFFICE_DESKTOP="$(find "$SNAP_DESKTOP_DIR" \
+		-maxdepth 1 \
+		-type f \
+		-iname '*onlyoffice*.desktop' \
+		-print -quit 2>/dev/null || true)"
+
+	if [ -n "$ONLYOFFICE_DESKTOP" ]; then
+
+		ONLYOFFICE_CUSTOM="$HOME/.local/share/applications/$(basename "$ONLYOFFICE_DESKTOP")"
+
+		TEMP_DESKTOP="$(mktemp)"
+
+		awk '
+			/^Exec=/ {
+				print "Exec=snap run onlyoffice-desktopeditors --native-file-dialog --xdg-desktop-portal=default %U"
+				next
+			}
+			{ print }
+		' "$ONLYOFFICE_DESKTOP" > "$TEMP_DESKTOP"
+
+		install_if_changed \
+			"$TEMP_DESKTOP" \
+			"$ONLYOFFICE_CUSTOM"
+
+		rm -f "$TEMP_DESKTOP"
+
+		echo "ONLYOFFICE custom launcher installed."
+
+		if command -v update-desktop-database >/dev/null 2>&1; then
+			update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+		fi
+
+	else
+		echo "WARNING: ONLYOFFICE desktop launcher not found."
+	fi
+else
+	echo "ONLYOFFICE Snap not installed; skipping launcher configuration."
+fi
+
+###############################################
 # Wallpaper
 ###############################################
 [ -f "$HOME/Fastgate/Varie/wall.jpg" ] && \
