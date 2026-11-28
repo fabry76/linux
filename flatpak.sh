@@ -159,9 +159,9 @@ flatpak install \
 # ONLYOFFICE desktop theme
 ###############################################
 if [[ "$INSTALL_OFFICE" == "1" ]]; then
-    run_as_user flatpak override --user \
-        --unset-env=GTK_THEME \
-        --env=GTK_USE_PORTAL=1 \
+    run_as_user flatpak override \
+        --user \
+        --env=GTK_THEME=Adwaita:dark \
         org.onlyoffice.desktopeditors
 fi
 
