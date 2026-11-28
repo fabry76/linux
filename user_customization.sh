@@ -125,11 +125,7 @@ if command -v snap >/dev/null 2>&1 && \
 			update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 		fi
 
-	else
-		echo "WARNING: ONLYOFFICE desktop launcher not found."
 	fi
-else
-	echo "ONLYOFFICE Snap not installed; skipping launcher configuration."
 fi
 
 ###############################################
