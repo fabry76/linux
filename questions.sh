@@ -79,7 +79,7 @@ ask_office() {
         echo
         echo "Please enter 1 for ONLYOFFICE, 2 for Nextcloud Office, or 3 for none."
         echo
-        read -rp "Selection [2]: " INSTALL_OFFICE
+        read -rp "Selection: " INSTALL_OFFICE
         INSTALL_OFFICE="${INSTALL_OFFICE:-2}"
         [[ "$INSTALL_OFFICE" =~ ^[123]$ ]] && break
     done
