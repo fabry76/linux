@@ -18,7 +18,6 @@ fi
 ###############################################
 # APT preparation
 ###############################################
-
 # Stop automatic package activity
 systemctl stop apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
 systemctl stop apt-daily.service apt-daily-upgrade.service 2>/dev/null || true

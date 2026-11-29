@@ -11,8 +11,8 @@ export NEEDRESTART_SUSPEND=1
 # Root check
 ###############################################
 if [ "$EUID" -ne 0 ]; then
-  echo "Run as root (sudo)"
-  exit 1
+    echo "Run as root (sudo)"
+    exit 1
 fi
 
 ###############################################
