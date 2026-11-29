@@ -72,6 +72,7 @@ GNOME_PKGS=(
     virt-viewer
     transmission
     timeshift
+    desktop-file-utils
 )
 
 apt-get install -y "${GNOME_PKGS[@]}"

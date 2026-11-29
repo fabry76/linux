@@ -85,6 +85,7 @@ KDE_PKGS=(
     kde-spectacle
     inotify-tools
     libnotify-bin
+    desktop-file-utils
 )
 
 ###############################################
