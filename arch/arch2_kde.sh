@@ -2,7 +2,7 @@
 pacman -Syyu
 
 # kde
-pacman -S --needed plasma kwalletmanager plasma-wayland-protocols sddm pipewire-alsa ark dolphin konsole kate kalk spectacle libxvmc kdialog print-manager system-config-printer ksystemlog partitionmanager kamoso gwenview power-profiles-daemon dmidecode geoclue2 kdegraphics-thumbnailers ktorrent kolourpaint isoimagewriter --noconfirm
+pacman -S --needed plasma kwalletmanager plasma-wayland-protocols sddm pipewire-alsa ark dolphin konsole kate kalk spectacle libxvmc kdialog print-manager system-config-printer ksystemlog partitionmanager kamoso gwenview power-profiles-daemon dmidecode geoclue2 kdegraphics-thumbnailers transmission-qt kolourpaint isoimagewriter --noconfirm
 
 # remove components
 pacman -Rd --nodeps plasma-browser-integration --noconfirm
@@ -12,7 +12,7 @@ systemctl enable sddm
 echo "setxkbmap it" | tee -a /usr/share/sddm/scripts/Xsetup
 
 # applications
-pacman -S --needed firefox chromium filezilla vim nano htop fastfetch timeshift podman distrobox starship vlc vlc-plugins-all --noconfirm
+pacman -S --needed firefox chromium filezilla vim nano htop fastfetch timeshift podman distrobox starship mpv --noconfirm
 systemctl enable cronie
 usermod --add-subuids 100000-165535 --add-subgids 100000-165535 fabri
 
@@ -30,17 +30,9 @@ systemctl enable bluetooth.service
 # firewall
 pacman -S --needed ufw iptables --noconfirm
 systemctl enable ufw.service
-ufw enable
-ufw allow mdns
-
-# cockpit
-pacman -S --needed cockpit-machines cockpit-podman cockpit-packagekit cockpit-storaged cockpit-files qemu-base dnsmasq virt-viewer pcp virt-install --noconfirm
-sed -i 's/#firewall_backend = "nftables"/firewall_backend = "iptables"/g' /etc/libvirt/network.conf
-systemctl enable libvirtd.socket
-systemctl enable cockpit.socket
-usermod -a -G libvirt fabri
-sed -i 's/#user = "libvirt-qemu"/user = "fabri"/g' /etc/libvirt/qemu.conf
-sed -i 's/#group = "libvirt-qemu"/group = "libvirt"/g' /etc/libvirt/qemu.conf
+ufw default deny incoming
+ufw default allow outgoing
+ufw --force enable
 
 # flatpak
 pacman -S --needed flatpak --noconfirm
@@ -55,15 +47,8 @@ sed -i 's+#Out /var/spool/cups-pdf/${USER}+Out /home/${USER}/Documents+g' /etc/c
 
 # fastgate
 pacman -S --needed cifs-utils samba smbclient --noconfirm
-tee -a /etc/fstab  << END
-# map fastgate usb storage
-//192.168.1.254/samba/usb1_1 /home/fabri/Fastgate cifs _netdev,vers=1.0,user=admin,pass=admin,iocharset=utf8,file_mode=0777,dir_mode=0777,x-systemd.automount	0 0
-END
 
 # sleep
 tee -a /etc/fstab  << END
 /etc/systemd/sleep.conf.d/freeze.conf
 END
-
-# various
-echo "StartupNotify=false" | tee -a /usr/share/applications/vlc.desktop
