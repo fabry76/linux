@@ -11,8 +11,8 @@ export NEEDRESTART_SUSPEND=1
 # Root check
 ###############################################
 if [ "$EUID" -ne 0 ]; then
-    echo "Run as root (sudo)"
-    exit 1
+  echo "Run as root (sudo)"
+  exit 1
 fi
 
 ###############################################
@@ -85,7 +85,6 @@ bash "$SCRIPT_DIR/update.sh"
 ###############################################
 source "$GIT_DIR/questions.sh"
 run_installer_questions
-
 export DESKTOP_CHOICE
 
 ###############################################
