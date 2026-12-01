@@ -12,7 +12,7 @@ systemctl enable sddm
 echo "setxkbmap it" | tee -a /usr/share/sddm/scripts/Xsetup
 
 # applications
-pacman -S --needed firefox chromium filezilla vim nano htop fastfetch timeshift podman distrobox starship mpv --noconfirm
+pacman -S --needed firefox vim nano htop fastfetch timeshift podman distrobox starship mpv --noconfirm
 systemctl enable cronie
 usermod --add-subuids 100000-165535 --add-subgids 100000-165535 fabri
 
