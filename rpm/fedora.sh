@@ -231,7 +231,8 @@ dnf install -y \
   nvme-cli \
   traceroute \
   cabextract \
-  inotify-tools
+  inotify-tools \
+  ddcutil
 
 # Thermal daemon (only on Intel CPUs)
 if grep -qs GenuineIntel /proc/cpuinfo; then

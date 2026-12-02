@@ -176,6 +176,7 @@ PKGS=(
     wakeonlan
     udisks2
     upower
+    ddcutil
 
     # Printing & scanning
     cups

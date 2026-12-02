@@ -209,7 +209,7 @@ fi
 ##############################################
 # Common Utilities and Configurations
 ###############################################
-apt_install vim htop fastfetch unrar plymouth-themes fwupd debsums starship nvme-cli rclone inotify-tools util-linux unattended-upgrades wakeonlan udisks2 upower
+apt_install vim htop fastfetch unrar plymouth-themes fwupd debsums starship nvme-cli rclone inotify-tools util-linux unattended-upgrades wakeonlan udisks2 upower ddcutil
 
 if grep -qs GenuineIntel /proc/cpuinfo; then
     apt_install thermald
