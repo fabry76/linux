@@ -115,7 +115,7 @@ if $HAS_APT; then
         echo -e "${C_APT}Installing available system upgrades...${RESET}"
         echo
 
-        apt upgrade
+        apt full-upgrade
 
         done_msg "$C_APT" "APT packages updated."
     else
