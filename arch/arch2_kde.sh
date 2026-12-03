@@ -4,9 +4,17 @@
 # Official repos only (no AUR).
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GIT_DIR="$(dirname "$SCRIPT_DIR")"
+
 USERNAME=fabri
 PAC="pacman -S --needed --noconfirm"
 
+
+###############################################
+# System update command
+###############################################
+bash "$GIT_DIR/update.sh"
 
 ### SYSTEM UPDATE
 pacman -Syu --noconfirm
