@@ -240,7 +240,7 @@ plymouth-set-default-theme lines -R
 ###############################################
 # Multimedia
 ###############################################
-apt_install ffmpeg gstreamer1.0-libav gstreamer1.0-vaapi gstreamer1.0-plugins-{bad,ugly} lsp-plugins-lv2
+apt_install ffmpeg gstreamer1.0-libav gstreamer1.0-plugins-{bad,ugly} lsp-plugins-lv2
 
 ###############################################
 # Fonts & Icons
