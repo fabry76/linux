@@ -94,7 +94,7 @@ KDE_PKGS=(
 case "$DISTRO" in
     debian)
         KDE_PKGS+=(
-            sddm
+            plasma-login-manager
         )
         ;;
 
