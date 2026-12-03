@@ -218,7 +218,7 @@ EOF
 ###############################################
 # Install system command
 ###############################################
-write_if_changed /usr/local/sbin/update "$UPDATE_SCRIPT"
+write_if_changed /usr/local/bin/update "$UPDATE_SCRIPT"
 
-chown root:root /usr/local/sbin/update
-chmod 755 /usr/local/sbin/update
+chown root:root /usr/local/bin/update
+chmod 755 /usr/local/bin/update
