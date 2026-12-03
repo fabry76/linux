@@ -235,7 +235,7 @@ if grep -qs GenuineIntel /proc/cpuinfo; then
     systemctl enable thermald
 fi
 
-plymouth-set-default-theme lines -R
+plymouth-set-default-theme spinner -R
 
 ###############################################
 # Multimedia
