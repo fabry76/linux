@@ -70,6 +70,18 @@ apt_install() {
 }
 
 ###############################################
+# Sudo command path
+###############################################
+SUDOERS_DROPIN="/etc/sudoers.d/99-local-path"
+SUDOERS_CONTENT='Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"'
+
+install -d -m 0750 /etc/sudoers.d
+write_if_changed "$SUDOERS_DROPIN" "$SUDOERS_CONTENT"
+chown root:root "$SUDOERS_DROPIN"
+chmod 0440 "$SUDOERS_DROPIN"
+visudo -c
+
+###############################################
 # Full Verbose Logging
 ###############################################
 LOG_FILE="$TARGET_HOME/install.log"
