@@ -92,7 +92,7 @@ KDE_PKGS=(
 case "$DISTRO" in
     debian)
         # Reserved for future Debian-specific packages
-        :
+        konqueror-
         ;;
 
     ubuntu)
