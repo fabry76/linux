@@ -1,110 +1,255 @@
-#!/bin/bash
-# Arch post-install: minimal KDE Plasma (Wayland) + Plasma Login Manager
-# Run as root on the installed system, after first boot, with network up.
-# Official repos only (no AUR).
+#!/usr/bin/env bash
 set -euo pipefail
+
+###############################################
+# Arguments and environment validation
+###############################################
+TARGET_USER="${1:-fabri}"
+INSTALL_FLATPAK="${2:-y}"
+INSTALL_OFFICE="${3:-3}"
+
+if [[ "$EUID" -ne 0 ]]; then
+    echo "ERROR: This script must be run as root (sudo)." >&2
+    exit 1
+fi
+
+TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+
+if [[ -z "$TARGET_HOME" ]]; then
+    echo "ERROR: User $TARGET_USER not found." >&2
+    exit 1
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GIT_DIR="$(dirname "$SCRIPT_DIR")"
 
-USERNAME=fabri
-PAC="pacman -S --needed --noconfirm"
-
+PACMAN=(pacman -S --needed --noconfirm)
 
 ###############################################
-# System update command
+# System update
 ###############################################
 bash "$GIT_DIR/update.sh"
 
-### SYSTEM UPDATE
-pacman -Syu --noconfirm
+###############################################
+# KDE Plasma and applications
+###############################################
+"${PACMAN[@]}" plasma-meta
 
+KDE_APPS=(
+    kwalletmanager
+    power-profiles-daemon
+    dmidecode
+    geoclue
+    udisks2
+    dolphin
+    konsole
+    kate
+    ark
+    okular
+    gwenview
+    kcalc
+    kdialog
+    kio-extras
+    kdegraphics-thumbnailers
+    ffmpegthumbs
+    partitionmanager
+    isoimagewriter
+    transmission-qt
+    kamoso
+    kolourpaint
+    ksystemlog
+    kalk
+    kcharselect
+    kcolorchooser
+    kclock
+    krecorder
+    filelight
+)
 
-### KDE PLASMA (full, via plasma-meta)
-# No --noconfirm here: pacman may ask which provider to use (phonon/qt6-multimedia backends)
-# plasma-meta already pulls plasma-desktop, plasma-login-manager (no SDDM), plasma-nm, plasma-pa,
-# bluedevil, kscreen, kinfocenter, plasma-systemmonitor, plasma-firewall, kde-gtk-config, breeze-gtk,
-# xdg-desktop-portal-kde, kwallet-pam, print-manager, spectacle, flatpak-kcm, discover, kdeplasma-addons...
-# Do NOT use the "plasma" group: it includes sddm-kcm, which pulls in SDDM
-pacman -S --needed plasma-meta
+"${PACMAN[@]}" "${KDE_APPS[@]}"
 
-# Everything else (not part of plasma-meta)
-pacman -S --needed \
-  kwalletmanager power-profiles-daemon dmidecode geoclue2 udisks2 \
-  pipewire-pulse pipewire-alsa wireplumber bluez bluez-utils \
-  dolphin konsole kate ark okular gwenview kcalc kdialog kio-extras \
-  kdegraphics-thumbnailers ffmpegthumbs partitionmanager isoimagewriter transmission-qt \
-  kamoso kolourpaint ksystemlog kalk
-
-### LOGIN MANAGER (Plasma Login Manager instead of SDDM)
+###############################################
+# Login manager and keyboard
+###############################################
 systemctl enable --force plasmalogin.service
-# System-wide keyboard layout (used by KWin; check the Login Screen module in System Settings too)
-localectl set-x11-keymap it
+systemctl set-default graphical.target
 
+###############################################
+# Desktop services
+###############################################
+DESKTOP_SERVICES=(
+    bluez
+    bluez-utils
+    pipewire
+    pipewire-alsa
+    pipewire-pulse
+    wireplumber
+)
 
-### SERVICES
+"${PACMAN[@]}" "${DESKTOP_SERVICES[@]}"
 systemctl enable bluetooth.service
 systemctl enable power-profiles-daemon.service
 
+###############################################
+# Browsers
+###############################################
+"${PACMAN[@]}" firefox
 
-### APPLICATIONS
-$PAC firefox vim htop fastfetch cronie podman distrobox starship mpv
-# Rootless podman/distrobox
-usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$USERNAME"
+###############################################
+# Applications and containers
+###############################################
+"${PACMAN[@]}" \
+    vim \
+    htop \
+    fastfetch \
+    cronie \
+    podman \
+    distrobox \
+    starship \
+    mpv
 
+# Reserve subordinate IDs for rootless containers.
+usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
 
-### UTILITIES
-# bind provides dig/host/nslookup (dnsutils was merged into bind)
-$PAC wget unrar unzip 7zip fuse2 ffmpeg gst-libav gst-plugins-ugly plocate appstream bind whois inetutils net-tools
+###############################################
+# System utilities
+###############################################
+"${PACMAN[@]}" \
+    wget \
+    rclone \
+    unrar \
+    unzip \
+    7zip \
+    tar \
+    zip \
+    fuse2 \
+    pciutils \
+    bat \
+    bind \
+    lsof \
+    ncdu \
+    nmap \
+    rsync \
+    smartmontools \
+    nvme-cli \
+    traceroute \
+    cabextract \
+    inotify-tools \
+    ddcutil \
+    ethtool \
+    mtr \
+    tcpdump \
+    whois \
+    inetutils \
+    net-tools \
+    plocate \
+    appstream
+
 systemctl enable plocate-updatedb.timer
 
+###############################################
+# Multimedia
+###############################################
+"${PACMAN[@]}" \
+    ffmpeg \
+    gst-libav \
+    gst-plugins-base \
+    gst-plugins-good \
+    gst-plugins-bad \
+    gst-plugins-ugly \
+    ffmpegthumbnailer \
+    sof-firmware \
+    lsp-plugins-lv2
 
-### FONTS
-# Single Nerd Font instead of the whole nerd-fonts group (very large)
-$PAC ttf-ubuntu-font-family ttf-opensans ttf-carlito ttf-caladea ttf-liberation ttf-inconsolata ttf-dejavu noto-fonts noto-fonts-emoji adobe-source-code-pro-fonts adobe-source-sans-fonts adobe-source-serif-fonts ttf-jetbrains-mono-nerd
+if grep -qs 0x8086 /sys/class/drm/card*/device/vendor 2>/dev/null; then
+    "${PACMAN[@]}" intel-media-driver
+fi
 
+###############################################
+# Fonts
+###############################################
+"${PACMAN[@]}" \
+    noto-fonts \
+    noto-fonts-cjk \
+    noto-fonts-emoji \
+    ttf-ubuntu-font-family \
+    ttf-opensans \
+    ttf-carlito \
+    ttf-caladea \
+    ttf-liberation \
+    ttf-inconsolata \
+    ttf-dejavu \
+    adobe-source-code-pro-fonts \
+    adobe-source-sans-fonts \
+    adobe-source-serif-fonts \
+    ttf-jetbrains-mono-nerd
 
-### NETWORK (mDNS)
-$PAC nss-mdns avahi
+###############################################
+# Networking and mDNS
+###############################################
+"${PACMAN[@]}" nss-mdns avahi
 systemctl enable avahi-daemon.service
-grep -q mdns_minimal /etc/nsswitch.conf || sed -i 's/resolve/mdns_minimal [NOTFOUND=return] resolve/' /etc/nsswitch.conf
+grep -q mdns_minimal /etc/nsswitch.conf ||
+    sed -i 's/resolve/mdns_minimal [NOTFOUND=return] resolve/' /etc/nsswitch.conf
 
-
-### FIREWALL
-$PAC ufw
+"${PACMAN[@]}" ufw
 systemctl enable ufw.service
 ufw default deny incoming
 ufw default allow outgoing
-# sshd stays enabled: without this rule SSH is blocked (limit = rate-limited allow)
 ufw limit ssh
 ufw --force enable
 
+###############################################
+# Printing and scanning
+###############################################
+"${PACMAN[@]}" \
+    cups \
+    cups-pdf \
+    hplip \
+    sane \
+    sane-airscan \
+    skanpage
 
-### FLATPAK
-$PAC flatpak
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --system -y flathub org.onlyoffice.desktopeditors
-
-
-### PRINTING AND SCANNING
-# Driverless/IPP does not work on this printer: hplip provides HP PCL drivers/PPDs
-# Check available drivers after install with: lpinfo -m | grep -i pcl
-$PAC cups cups-pdf hplip sane sane-airscan skanpage
 systemctl enable cups.service
-sed -i 's+#Out /var/spool/cups-pdf/${USER}+Out /home/${USER}/Documents+' /etc/cups/cups-pdf.conf
 
+if [[ -f /etc/cups/cups-pdf.conf ]]; then
+    sed -i "s|^#\{0,1\}Out .*|Out $TARGET_HOME/Documents|" /etc/cups/cups-pdf.conf
+fi
 
-### FASTGATE (SMB client only, no samba server)
-$PAC cifs-utils smbclient
+###############################################
+# Fastgate SMB client
+###############################################
+"${PACMAN[@]}" cifs-utils smbclient
 
+###############################################
+# Flatpak
+###############################################
+if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
+    "${PACMAN[@]}" flatpak
+    flatpak remote-add --if-not-exists --system flathub \
+        https://dl.flathub.org/repo/flathub.flatpakrepo
 
-### SLEEP
-# s2idle instead of S3 deep sleep
-mkdir -p /etc/systemd/sleep.conf.d
-tee /etc/systemd/sleep.conf.d/freeze.conf << END
+    if [[ "$INSTALL_OFFICE" == "1" ]]; then
+        flatpak install --system -y flathub org.onlyoffice.desktopeditors
+    fi
+fi
+
+###############################################
+# Firmware and CPU services
+###############################################
+if grep -qs GenuineIntel /proc/cpuinfo; then
+    "${PACMAN[@]}" thermald
+    systemctl enable thermald.service
+fi
+
+###############################################
+# s2idle sleep configuration
+###############################################
+install -d -m 755 /etc/systemd/sleep.conf.d
+
+cat > /etc/systemd/sleep.conf.d/freeze.conf <<'EOF'
 [Sleep]
 SuspendState=freeze
-END
-
+EOF
 
 echo "Done. Reboot to start Plasma Login Manager."
