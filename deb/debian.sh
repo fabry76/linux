@@ -237,6 +237,10 @@ apt_install cups printer-driver-gutenprint printer-driver-cups-pdf sane-utils sa
 systemctl enable cups
 usermod -aG lpadmin "$TARGET_USER"
 
+if [ -n "$(systemctl list-unit-files --no-legend cups-browsed.service)" ]; then
+    systemctl disable cups-browsed.service
+fi
+
 AIRSCAN_CONF="/etc/sane.d/airscan.conf"
 
 if ! grep -qE '^[[:space:]]*scanner[[:space:]]*=' "$AIRSCAN_CONF"; then
