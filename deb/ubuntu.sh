@@ -257,7 +257,7 @@ fi
 ###############################################
 # Printing configuration
 ###############################################
-usermod -aG lpadmin "$TARGET_USER"non ho capito null
+usermod -aG lpadmin "$TARGET_USER"
 systemctl enable cups
 
 if [ -n "$(systemctl list-unit-files --no-legend cups-browsed.service)" ]; then
