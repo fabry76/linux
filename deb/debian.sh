@@ -142,7 +142,11 @@ apt-get -y upgrade
 apt_install firmware-linux firmware-linux-nonfree firmware-misc-nonfree firmware-sof-signed firmware-realtek firmware-iwlwifi
 
 if grep -qs 0x8086 /sys/class/drm/card*/device/vendor; then
-    apt_install intel-media-va-driver-non-free
+    apt_install intel-media-va-driver
+fi
+
+if grep -qs 0x1002 /sys/class/drm/card*/device/vendor; then
+    apt_install mesa-va-drivers
 fi
 
 ###############################################
@@ -221,7 +225,7 @@ plymouth-set-default-theme lines -R
 ###############################################
 # Multimedia
 ###############################################
-apt_install ffmpeg gstreamer1.0-libav gstreamer1.0-vaapi gstreamer1.0-plugins-{bad,ugly} lsp-plugins-lv2
+apt_install ffmpeg gstreamer1.0-libav gstreamer1.0-plugins-{bad,ugly} lsp-plugins-lv2
 
 ###############################################
 # Fonts & Icons
