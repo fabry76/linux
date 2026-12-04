@@ -90,9 +90,11 @@ KDE_PKGS=(
 # Distribution-specific packages
 ###############################################
 case "$DISTRO" in
-    debian)
-        # Reserved for future Debian-specific packages
-        konqueror-
+        debian)
+        # Avoid Konqueror in Debian
+        KDE_PKGS+=(
+            konqueror-
+        )
         ;;
 
     ubuntu)
