@@ -13,6 +13,7 @@ fi
 # Desktop & Distro selection
 ###############################################
 DESKTOP_CHOICE="${DESKTOP_CHOICE:-${desktop_choice:-}}"
+RUN_FASTGATE="${RUN_FASTGATE:-N}"
 
 case "$DESKTOP_CHOICE" in
 	1)
@@ -64,8 +65,10 @@ install_if_changed() {
 ###############################################
 xdg-user-dirs-update
 
-rm -rf "$HOME/Videos"
-ln -sfn "$HOME/Fastgate/Media/" "$HOME/Videos"
+if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
+    rm -rf "$HOME/Videos"
+    ln -sfn "$HOME/Fastgate/Media/" "$HOME/Videos"
+fi
 
 DESKTOP_DIR="$(xdg-user-dir DESKTOP)"
 
@@ -131,10 +134,11 @@ fi
 ###############################################
 # Wallpaper
 ###############################################
-[ -f "$HOME/Fastgate/Varie/wall.jpg" ] && \
-	install_if_changed \
-		"$HOME/Fastgate/Varie/wall.jpg" \
-		"$HOME/Pictures/wall.jpg"
+if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]] && [[ -f "$HOME/Fastgate/Varie/wall.jpg" ]]; then
+    install_if_changed \
+        "$HOME/Fastgate/Varie/wall.jpg" \
+        "$HOME/Pictures/wall.jpg"
+fi
 
 ###############################################
 # KDE configuration
@@ -175,78 +179,76 @@ install_if_changed \
 ###############################################
 # Git setup
 ###############################################
-REPO_PATH="$HOME/Git/linux"
-SOURCE_KEY="$HOME/Fastgate/Varie/github/id_ed25519"
-DEST_KEY="$HOME/.ssh/id_ed25519"
-REMOTE_URL="git@github.com:fabry76/linux.git"
+if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
+	REPO_PATH="$HOME/Git/linux"
+	SOURCE_KEY="$HOME/Fastgate/Varie/github/id_ed25519"
+	DEST_KEY="$HOME/.ssh/id_ed25519"
+	REMOTE_URL="git@github.com:fabry76/linux.git"
 
-# Fastgate check
-if [ ! -f "$SOURCE_KEY" ]; then
-    echo
-    echo "SSH key not found:"
-    echo "$SOURCE_KEY"
-    echo
-    echo "Fastgate share is probably not mounted."
-    exit 1
-fi
+	# Fastgate check
+	if [ ! -f "$SOURCE_KEY" ]; then
+		echo
+		echo "SSH key not found:"
+		echo "$SOURCE_KEY"
+		echo
+		echo "Skipping Git setup."
+	else
+		# SSH directory
+		mkdir -p "$HOME/.ssh"
+		chmod 700 "$HOME/.ssh"
 
-# SSH directory
-mkdir -p "$HOME/.ssh"
-chmod 700 "$HOME/.ssh"
-
-# SSH config
-SSH_CONFIG_CONTENT='Host github.com
+		# SSH config
+		SSH_CONFIG_CONTENT='Host github.com
 HostName github.com
 User git
 IdentityFile ~/.ssh/id_ed25519
 IdentitiesOnly yes'
+		write_if_changed "$HOME/.ssh/config" "$SSH_CONFIG_CONTENT"
+		chmod 600 "$HOME/.ssh/config"
 
-write_if_changed "$HOME/.ssh/config" "$SSH_CONFIG_CONTENT"
-chmod 600 "$HOME/.ssh/config"
+		# Known hosts
+		touch "$HOME/.ssh/known_hosts"
+		chmod 644 "$HOME/.ssh/known_hosts"
+		if ! ssh-keygen -F github.com >/dev/null; then
+			ssh-keyscan github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
+			echo "GitHub host key added"
+		fi
 
-# Known hosts
-touch "$HOME/.ssh/known_hosts"
-chmod 644 "$HOME/.ssh/known_hosts"
+		# SSH key
+		if [ ! -f "$DEST_KEY" ] || ! cmp -s "$SOURCE_KEY" "$DEST_KEY"; then
+			cp "$SOURCE_KEY" "$DEST_KEY"
+			chmod 600 "$DEST_KEY"
+			echo "SSH key installed/updated"
+		fi
 
-if ! ssh-keygen -F github.com >/dev/null; then
-    ssh-keyscan github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
-    echo "GitHub host key added"
+		# Repository
+		if [ ! -d "$REPO_PATH/.git" ]; then
+			echo "Repository not found, cloning..."
+			mkdir -p "$(dirname "$REPO_PATH")"
+			git clone "$REMOTE_URL" "$REPO_PATH"
+		fi
+
+		cd "$REPO_PATH"
+		echo "Inside repository: $(pwd)"
+
+		# Git config
+		git config --global user.name "fabry76"
+		git config --global user.email "fabrizio.fabiani@gmail.com"
+
+		# Remote setup
+		if git remote get-url origin >/dev/null 2>&1; then
+			git remote set-url origin "$REMOTE_URL"
+		else
+			git remote add origin "$REMOTE_URL"
+		fi
+
+		# Test SSH
+		echo "Testing SSH connection..."
+		ssh -o BatchMode=yes -T git@github.com || true
+
+		echo "Git setup completed successfully"
+	fi
 fi
-
-# SSH KEY
-if [ ! -f "$DEST_KEY" ] || ! cmp -s "$SOURCE_KEY" "$DEST_KEY"; then
-    cp "$SOURCE_KEY" "$DEST_KEY"
-    chmod 600 "$DEST_KEY"
-    echo "SSH key installed/updated"
-fi
-
-# Repository (auto-clone if missing)
-if [ ! -d "$REPO_PATH/.git" ]; then
-    echo "Repository not found, cloning..."
-
-    mkdir -p "$(dirname "$REPO_PATH")"
-    git clone "$REMOTE_URL" "$REPO_PATH"
-fi
-
-cd "$REPO_PATH"
-echo "Inside repository: $(pwd)"
-
-# Git config
-git config --global user.name "fabry76"
-git config --global user.email "fabrizio.fabiani@gmail.com"
-
-# Remote setup
-if git remote get-url origin >/dev/null 2>&1; then
-    git remote set-url origin "$REMOTE_URL"
-else
-    git remote add origin "$REMOTE_URL"
-fi
-
-# Test SSH (non interactive)
-echo "Testing SSH connection..."
-ssh -o BatchMode=yes -T git@github.com || true
-
-echo "Git setup completed successfully"
 
 ###############################################
 # Done

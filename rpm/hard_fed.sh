@@ -12,7 +12,9 @@ fi
 ###############################################
 # Disable SSH
 ###############################################
-systemctl disable sshd
+if systemctl list-unit-files sshd.service --no-legend 2>/dev/null | grep -q '^sshd.service'; then
+	systemctl disable --now sshd.service
+fi
 
 ###############################################
 # Function

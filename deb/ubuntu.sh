@@ -177,12 +177,16 @@ PKGS=(
     udisks2
     upower
     ddcutil
+    ethtool
+    mtr-tiny
+    tcpdump
 
     # Printing & scanning
     cups
     printer-driver-gutenprint
     printer-driver-cups-pdf
     sane
+    sane-airscan
 
     # Firewall
     ufw
@@ -253,7 +257,7 @@ fi
 ###############################################
 # Printing configuration
 ###############################################
-usermod -aG lpadmin "$TARGET_USER"
+usermod -aG lpadmin "$TARGET_USER"non ho capito null
 systemctl enable cups
 
 if [ -n "$(systemctl list-unit-files --no-legend cups-browsed.service)" ]; then
@@ -367,8 +371,10 @@ USER_SCRIPT="$GIT_DIR/user_customization.sh"
 if [ -f "$USER_SCRIPT" ]; then
     echo "Running user session script: $USER_SCRIPT"
 
-    runuser -u "$TARGET_USER" -- \
-        env DESKTOP_CHOICE="$DESKTOP_CHOICE" \
+    runuser -u "$TARGET_USER" -- env \
+        DESKTOP_CHOICE="$DESKTOP_CHOICE" \
         DISTRO="$DISTRO" \
+        RUN_FASTGATE="$RUN_FASTGATE" \
         bash "$USER_SCRIPT"
 fi
+

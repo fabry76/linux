@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+DISTRO="${DISTRO:?DISTRO is not defined (the calling script must export it)}"
+
 ###############################################
 # Functions
 ###############################################

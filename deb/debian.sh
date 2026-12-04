@@ -209,7 +209,7 @@ fi
 ##############################################
 # Common Utilities and Configurations
 ###############################################
-apt_install vim htop fastfetch unrar plymouth-themes fwupd debsums starship nvme-cli rclone inotify-tools util-linux unattended-upgrades wakeonlan udisks2 upower ddcutil
+apt_install vim htop fastfetch unrar plymouth-themes fwupd debsums starship nvme-cli rclone inotify-tools util-linux unattended-upgrades wakeonlan udisks2 upower ddcutil ethtool mtr-tiny tcpdump
 
 if grep -qs GenuineIntel /proc/cpuinfo; then
     apt_install thermald
@@ -233,7 +233,7 @@ apt_install papirus-icon-theme
 ###############################################
 # Printing & Scanning
 ###############################################
-apt_install cups printer-driver-gutenprint printer-driver-cups-pdf
+apt_install cups printer-driver-gutenprint printer-driver-cups-pdf sane-utils sane-airscan
 systemctl enable cups
 usermod -aG lpadmin "$TARGET_USER"
 
@@ -357,5 +357,5 @@ USER_SCRIPT="$GIT_DIR/user_customization.sh"
 if [ -f "$USER_SCRIPT" ]; then
     echo "Running user session script: $USER_SCRIPT"
 
-    runuser -u "$TARGET_USER" -- env DESKTOP_CHOICE="$DESKTOP_CHOICE" DISTRO="$DISTRO" bash "$USER_SCRIPT"
+    runuser -u "$TARGET_USER" -- env DESKTOP_CHOICE="$DESKTOP_CHOICE" DISTRO="$DISTRO" RUN_FASTGATE="$RUN_FASTGATE" bash "$USER_SCRIPT"
 fi

@@ -52,13 +52,11 @@ write_if_changed() {
 ###############################################
 KDE_PKGS=(
     # KDE core
-    plasma-desktop
+    kde-plasma-desktop
     plasma-browser-integration-
-    plasma-workspace
 
     # KDE apps
     dolphin
-    kate
     kdialog
     kfind
     konsole
@@ -93,20 +91,12 @@ KDE_PKGS=(
 ###############################################
 case "$DISTRO" in
     debian)
-        KDE_PKGS+=(
-            plasma-login-manager
-        )
+        # Reserved for future Debian-specific packages
+        :
         ;;
 
     ubuntu)
         KDE_PKGS+=(
-            # Display manager
-            sddm
-            sddm-theme-breeze
-
-            # SDDM X11 greeter
-            xserver-xorg
-
             # Ubuntu Plasma 6.7 timezone QML dependency
             qml6-module-qtlocation
             libqt6location6

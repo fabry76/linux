@@ -134,6 +134,13 @@ run_installer_questions
 export DESKTOP_CHOICE
 
 ###############################################
+# Hostname
+###############################################
+if [[ -n "${NEW_HOSTNAME:-}" ]]; then
+    hostnamectl set-hostname "$NEW_HOSTNAME"
+fi
+
+###############################################
 # DNF configuration & system update
 ###############################################
 if ! grep -q "^max_parallel_downloads=" /etc/dnf/dnf.conf; then
@@ -150,6 +157,10 @@ dnf-plugins-core \
 fedora-workstation-repositories \
 https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
 https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+
+dnf install -y \
+    rpmfusion-free-appstream-data \
+    rpmfusion-nonfree-appstream-data
 
 ###############################################
 # Desktop Environment
@@ -237,7 +248,10 @@ dnf install -y \
   traceroute \
   cabextract \
   inotify-tools \
-  ddcutil
+  ddcutil \
+  ethtool \
+  mtr \
+  tcpdump
 
 # Thermal daemon (only on Intel CPUs)
 if grep -qs GenuineIntel /proc/cpuinfo; then
@@ -289,13 +303,16 @@ dnf install -y \
   liberation-fonts \
   papirus-icon-theme
 
-install_fonts "Ubuntu"   "$TARGET_HOME/Fastgate/Varie/fonts/ubuntu"   "/usr/local/share/fonts/ubuntu"
-install_fonts "MS Core"  "$TARGET_HOME/Fastgate/Varie/fonts/ms-fonts" "/usr/local/share/fonts/ms-fonts"
+if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
+    install_fonts "Ubuntu"   "$TARGET_HOME/Fastgate/Varie/fonts/ubuntu"   "/usr/local/share/fonts/ubuntu"
+    install_fonts "MS Core"  "$TARGET_HOME/Fastgate/Varie/fonts/ms-fonts" "/usr/local/share/fonts/ms-fonts"
+fi
+
 
 ###############################################
 # Printing & Scanning
 ###############################################
-dnf install -y cups gutenprint sane-backends
+dnf install -y cups gutenprint sane-backends sane-airscan
 systemctl enable cups
 
 if [ -n "$(systemctl list-unit-files --no-legend cups-browsed.service)" ]; then
@@ -385,5 +402,5 @@ USER_SCRIPT="$GIT_DIR/user_customization.sh"
 if [ -f "$USER_SCRIPT" ]; then
     echo "Running user session script: $USER_SCRIPT"
 
-    runuser -u "$TARGET_USER" -- env DESKTOP_CHOICE="$DESKTOP_CHOICE" DISTRO="$DISTRO" bash "$USER_SCRIPT"
+    runuser -u "$TARGET_USER" -- env DESKTOP_CHOICE="$DESKTOP_CHOICE" DISTRO="$DISTRO" RUN_FASTGATE="$RUN_FASTGATE" bash "$USER_SCRIPT"
 fi

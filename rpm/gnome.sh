@@ -41,6 +41,7 @@ GNOME_PKGS=(
     gnome-extensions-app
     gnome-shell-extension-dash-to-panel
     gnome-shell-extension-system-monitor
+    gnome-system-monitor
     gnome-sound-recorder
     virt-viewer
     transmission
