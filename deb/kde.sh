@@ -97,6 +97,9 @@ case "$DISTRO" in
 
     ubuntu)
         KDE_PKGS+=(
+            
+            sddm-theme-breeze
+
             # Ubuntu Plasma 6.7 timezone QML dependency
             qml6-module-qtlocation
             libqt6location6
