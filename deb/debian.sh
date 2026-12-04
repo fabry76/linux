@@ -237,6 +237,14 @@ apt_install cups printer-driver-gutenprint printer-driver-cups-pdf sane-utils sa
 systemctl enable cups
 usermod -aG lpadmin "$TARGET_USER"
 
+AIRSCAN_CONF="/etc/sane.d/airscan.conf"
+
+if ! grep -qE '^[[:space:]]*scanner[[:space:]]*=' "$AIRSCAN_CONF"; then
+    sed -i \
+        '/^\[devices\]$/a scanner = http://192.168.1.10/eSCL' \
+        "$AIRSCAN_CONF"
+fi
+
 ###############################################
 # Network Manager only
 ###############################################
