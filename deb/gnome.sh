@@ -39,7 +39,6 @@ case "$DISTRO" in
             gnome-software-plugin-deb \
             gnome-software-plugin-fwupd \
             network-manager \
-            low-memory-monitor \
             gnome-themes-extra \
             gnome-shell-extension-system-monitor \
             gnome-shell-extension-dash-to-panel
