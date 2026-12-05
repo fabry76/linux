@@ -68,7 +68,6 @@ GNOME_PKGS=(
     gnome-sound-recorder
     gnome-firmware
     gufw
-    virt-viewer
     transmission
     desktop-file-utils
 )

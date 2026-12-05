@@ -43,7 +43,6 @@ GNOME_PKGS=(
     gnome-shell-extension-system-monitor
     gnome-system-monitor
     gnome-sound-recorder
-    virt-viewer
     transmission
 )
 
