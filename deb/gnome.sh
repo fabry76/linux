@@ -70,7 +70,6 @@ GNOME_PKGS=(
     gufw
     virt-viewer
     transmission
-    timeshift
     desktop-file-utils
 )
 
