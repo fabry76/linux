@@ -38,7 +38,6 @@ case "$DISTRO" in
             gnome-core \
             gnome-software-plugin-deb \
             gnome-software-plugin-fwupd \
-            network-manager \
             gnome-themes-extra \
             gnome-shell-extension-system-monitor \
             gnome-shell-extension-dash-to-panel

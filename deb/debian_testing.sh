@@ -277,6 +277,8 @@ fi
 ###############################################
 # Network Manager only
 ###############################################
+apt_install network-manager
+
 INTERFACES_FILE="/etc/network/interfaces"
 
 INTERFACES_CONTENT=$(cat << 'EOF'
