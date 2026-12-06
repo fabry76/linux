@@ -253,6 +253,10 @@ dnf install -y \
   mtr \
   tcpdump
 
+# Plymouth boot splash theme: change the package and theme name here.
+dnf install -y plymouth-theme-spinner
+plymouth-set-default-theme spinner -R
+
 # Thermal daemon (only on Intel CPUs)
 if grep -qs GenuineIntel /proc/cpuinfo; then
     dnf install -y thermald

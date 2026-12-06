@@ -38,6 +38,7 @@ dnf install -y \
 ###############################################
 GNOME_PKGS=(
     gnome-tweaks
+    adw-gtk3-theme
     gnome-extensions-app
     gnome-shell-extension-dash-to-panel
     gnome-shell-extension-system-monitor
