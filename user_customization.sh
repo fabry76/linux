@@ -14,6 +14,7 @@ fi
 ###############################################
 DESKTOP_CHOICE="${DESKTOP_CHOICE:-${desktop_choice:-}}"
 RUN_FASTGATE="${RUN_FASTGATE:-N}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 case "$DESKTOP_CHOICE" in
 	1)
@@ -248,6 +249,13 @@ IdentitiesOnly yes'
 
 		echo "Git setup completed successfully"
 	fi
+fi
+
+###############################################
+# Distrobox
+###############################################
+if [[ "${DISTRO:-}" == "fedora" ]]; then
+	bash "$SCRIPT_DIR/distrobox.sh"
 fi
 
 ###############################################
