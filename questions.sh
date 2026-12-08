@@ -266,8 +266,12 @@ run_installer_questions() {
     fi
 
     ask_office
-    ask_vscode
     ask_distrobox
+    if [[ "$DISTROBOX" == "yes" ]]; then
+        INSTALL_VSCODE="N"
+    else
+        ask_vscode
+    fi
     ask_fastgate
     ask_hardening
 }

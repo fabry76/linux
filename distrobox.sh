@@ -48,7 +48,7 @@ SOURCE
 echo "code code/add-microsoft-repo boolean false" | debconf-set-selections
 
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y code locales
+DEBIAN_FRONTEND=noninteractive apt-get install -y code
 
 if ! grep -qE '^[[:space:]#]*it_IT.UTF-8 UTF-8$' /etc/locale.gen; then
     echo "it_IT.UTF-8 UTF-8" >> /etc/locale.gen
