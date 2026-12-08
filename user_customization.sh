@@ -254,7 +254,7 @@ fi
 ###############################################
 # Distrobox
 ###############################################
-if [[ "${DISTRO:-}" == "fedora" ]]; then
+if [[ "${DISTROBOX:-no}" == "yes" ]]; then
 	bash "$SCRIPT_DIR/distrobox.sh"
 fi
 

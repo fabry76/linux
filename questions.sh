@@ -101,6 +101,26 @@ ask_vscode() {
 }
 
 ###############################################
+# Distrobox
+###############################################
+
+ask_distrobox() {
+    while :; do
+        read -rp "Do you want to install and configure Distrobox? (Y/n): " DISTROBOX
+        DISTROBOX="${DISTROBOX:-Y}"
+        [[ "$DISTROBOX" =~ ^([Yy]|[Nn])$ ]] && break
+        echo "Please answer y or n."
+    done
+
+    if [[ "$DISTROBOX" =~ ^[Yy]$ ]]; then
+        DISTROBOX="yes"
+    else
+        DISTROBOX="no"
+    fi
+    echo
+}
+
+###############################################
 # Fastgate SMB share
 ###############################################
 
@@ -215,6 +235,7 @@ run_installer_questions() {
 
     # Initialize distro-specific variables
     NEW_HOSTNAME=""
+    DISTROBOX="no"
 
     # Hostname: Fedora only
     if [[ "$DISTRO" == "fedora" ]]; then
@@ -246,6 +267,7 @@ run_installer_questions() {
 
     ask_office
     ask_vscode
+    ask_distrobox
     ask_fastgate
     ask_hardening
 }

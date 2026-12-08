@@ -210,6 +210,14 @@ if [[ "$INSTALL_VSCODE" =~ ^[Yy]$ ]]; then
     bash "$SCRIPT_DIR/vscode.sh"
 fi
 
+###############################################
+# Distrobox
+###############################################
+if [[ "$DISTROBOX" == "yes" ]]; then
+  apt_install distrobox
+  usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
+fi
+
 ##############################################
 # Common Utilities and Configurations
 ###############################################
@@ -375,5 +383,5 @@ USER_SCRIPT="$GIT_DIR/user_customization.sh"
 if [ -f "$USER_SCRIPT" ]; then
     echo "Running user session script: $USER_SCRIPT"
 
-    runuser -u "$TARGET_USER" -- env DESKTOP_CHOICE="$DESKTOP_CHOICE" DISTRO="$DISTRO" RUN_FASTGATE="$RUN_FASTGATE" bash "$USER_SCRIPT"
+    runuser -u "$TARGET_USER" -- env DESKTOP_CHOICE="$DESKTOP_CHOICE" DISTRO="$DISTRO" DISTROBOX="$DISTROBOX" RUN_FASTGATE="$RUN_FASTGATE" bash "$USER_SCRIPT"
 fi
