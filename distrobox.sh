@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONTAINER_NAME="debian"
+
+distrobox create \
+    --yes \
+    --name "$CONTAINER_NAME" \
+    --image debian:latest \
+    --hostname "$(uname -n)" \
+    --additional-packages "ca-certificates curl debconf-utils desktop-file-utils fastfetch git gnupg locales nano starship sudo build-essential"
+
+ROOT_COMMAND=$(cat <<'ROOT_SCRIPT'
+set -euo pipefail
+
+write_if_changed() {
+    local file="$1"
+    local content="$2"
+
+    if [ -f "$file" ] && printf '%s\n' "$content" | cmp -s - "$file"; then
+        return 0
+    fi
+
+    printf '%s\n' "$content" > "$file"
+}
+
+install -d -m 0755 /etc/apt/keyrings /etc/apt/sources.list.d
+
+tmp_key="$(mktemp)"
+trap 'rm -f "$tmp_key"' EXIT
+
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc |
+    gpg --batch --yes --dearmor --output "$tmp_key"
+
+install -m 0644 "$tmp_key" /etc/apt/keyrings/microsoft-vscode.gpg
+
+architecture="$(dpkg --print-architecture)"
+write_if_changed /etc/apt/sources.list.d/vscode.sources "$(cat <<SOURCE
+Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: $architecture
+Signed-By: /etc/apt/keyrings/microsoft-vscode.gpg
+SOURCE
+)"
+
+echo "code code/add-microsoft-repo boolean false" | debconf-set-selections
+
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y code locales
+
+if ! grep -qE '^[[:space:]#]*it_IT.UTF-8 UTF-8$' /etc/locale.gen; then
+    echo "it_IT.UTF-8 UTF-8" >> /etc/locale.gen
+fi
+
+sed -i 's/^# *\(it_IT.UTF-8 UTF-8\)$/\1/' /etc/locale.gen
+locale-gen it_IT.UTF-8
+ROOT_SCRIPT
+)
+
+distrobox enter --name "$CONTAINER_NAME" -- sudo bash -lc "$ROOT_COMMAND"
+distrobox enter --name "$CONTAINER_NAME" -- distrobox-export --app code
