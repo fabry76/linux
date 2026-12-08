@@ -254,6 +254,9 @@ dnf install -y \
   mtr \
   tcpdump
 
+# Reserve subordinate IDs for rootless containers.
+usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
+
 # Plymouth boot splash theme: change the package and theme name here.
 dnf install -y plymouth-theme-spinner
 plymouth-set-default-theme spinner -R
