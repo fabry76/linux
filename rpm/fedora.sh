@@ -230,6 +230,7 @@ dnf install -y \
   vim \
   htop \
   fastfetch \
+  distrobox \
   rclone \
   unrar \
   tar \

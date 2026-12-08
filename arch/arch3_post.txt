@@ -20,7 +20,7 @@ plymouth-set-default-theme -R spinner
 #distrobox
 distrobox create -n debian -i debian:latest --hostname "$(uname -n)" --additional-packages "build-essential nano git net-tools curl gnome-keyring desktop-file-utils fastfetch"
 distrobox enter debian
-
+distrobox upgrade --all
 #SUDO SU
 ##locale
 sed -i 's/# it_IT.UTF-8 UTF-8/it_IT.UTF-8 UTF-8/g' /etc/locale.gen
