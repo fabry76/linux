@@ -36,11 +36,15 @@ case "$DISTRO" in
     debian)
         apt-get install -y --no-install-recommends \
             gnome-core \
+            gnome-console \
+            showtime \
+            papers \
             gnome-software-plugin-deb \
             gnome-software-plugin-fwupd \
             gnome-themes-extra \
             gnome-shell-extension-system-monitor \
-            gnome-shell-extension-dash-to-panel
+            gnome-shell-extension-dash-to-panel \
+            low-memory-monitor
         ;;
 
     ubuntu)
