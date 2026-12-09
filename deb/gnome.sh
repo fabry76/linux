@@ -36,7 +36,7 @@ case "$DISTRO" in
     debian)
         apt-get install -y --no-install-recommends \
             gnome-core \
-            gnome-console \
+            ptyxis \
             showtime \
             papers \
             gnome-software-plugin-deb \
