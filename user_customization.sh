@@ -254,7 +254,7 @@ fi
 ###############################################
 # Distrobox
 ###############################################
-if [[ "${DISTROBOX:-no}" == "yes" ]]; then
+if [[ "${DISTROBOX:-n}" == "y" ]]; then
 	bash "$SCRIPT_DIR/distrobox.sh"
 fi
 

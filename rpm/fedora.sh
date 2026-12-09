@@ -226,7 +226,7 @@ fi
 ###############################################
 # Distrobox
 ###############################################
-if [[ "$DISTROBOX" == "yes" ]]; then
+if [[ "$DISTROBOX" == "y" ]]; then
     dnf install -y distrobox
 
     # Reserve subordinate IDs for rootless containers.

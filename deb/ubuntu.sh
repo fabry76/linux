@@ -255,14 +255,6 @@ if [[ "$INSTALL_VSCODE" =~ ^[Yy]$ ]]; then
 fi
 
 ###############################################
-# Distrobox
-###############################################
-if [[ "$DISTROBOX" == "yes" ]]; then
-    apt_install distrobox
-    usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
-fi
-
-###############################################
 # Printing configuration
 ###############################################
 usermod -aG lpadmin "$TARGET_USER"
@@ -390,7 +382,6 @@ if [ -f "$USER_SCRIPT" ]; then
     runuser -u "$TARGET_USER" -- env \
         DESKTOP_CHOICE="$DESKTOP_CHOICE" \
         DISTRO="$DISTRO" \
-        DISTROBOX="$DISTROBOX" \
         RUN_FASTGATE="$RUN_FASTGATE" \
         bash "$USER_SCRIPT"
 fi

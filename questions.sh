@@ -112,11 +112,7 @@ ask_distrobox() {
         echo "Please answer y or n."
     done
 
-    if [[ "$DISTROBOX" =~ ^[Yy]$ ]]; then
-        DISTROBOX="yes"
-    else
-        DISTROBOX="no"
-    fi
+    DISTROBOX="${DISTROBOX,,}"
     echo
 }
 
@@ -235,7 +231,7 @@ run_installer_questions() {
 
     # Initialize distro-specific variables
     NEW_HOSTNAME=""
-    DISTROBOX="no"
+    DISTROBOX="n"
 
     # Hostname: Fedora only
     if [[ "$DISTRO" == "fedora" ]]; then
@@ -266,8 +262,10 @@ run_installer_questions() {
     fi
 
     ask_office
-    ask_distrobox
-    if [[ "$DISTROBOX" == "yes" ]]; then
+    if [[ "$DISTRO" != "ubuntu" ]]; then
+        ask_distrobox
+    fi
+    if [[ "$DISTROBOX" == "y" ]]; then
         INSTALL_VSCODE="N"
     else
         ask_vscode

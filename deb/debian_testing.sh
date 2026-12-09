@@ -234,7 +234,7 @@ fi
 ###############################################
 # Distrobox
 ###############################################
-if [[ "$DISTROBOX" == "yes" ]]; then
+if [[ "$DISTROBOX" == "y" ]]; then
   apt_install distrobox
   usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
 fi
