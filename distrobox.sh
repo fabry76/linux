@@ -8,7 +8,7 @@ distrobox create \
     --name "$CONTAINER_NAME" \
     --image debian:latest \
     --hostname "$(uname -n)" \
-    --additional-packages "ca-certificates curl debconf-utils desktop-file-utils fastfetch git gnupg locales nano starship sudo build-essential"
+    --additional-packages "ca-certificates curl debconf-utils desktop-file-utils fastfetch git gnupg locales nano starship build-essential"
 
 ROOT_COMMAND=$(cat <<'ROOT_SCRIPT'
 set -euo pipefail
@@ -50,12 +50,14 @@ echo "code code/add-microsoft-repo boolean false" | debconf-set-selections
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y code
 
-if ! grep -qE '^[[:space:]#]*it_IT.UTF-8 UTF-8$' /etc/locale.gen; then
-    echo "it_IT.UTF-8 UTF-8" >> /etc/locale.gen
-fi
-
-sed -i 's/^# *\(it_IT.UTF-8 UTF-8\)$/\1/' /etc/locale.gen
-locale-gen it_IT.UTF-8
+for loc in en_US.UTF-8 it_IT.UTF-8; do
+    if grep -qE "^#[[:space:]]*${loc} UTF-8$" /etc/locale.gen; then
+        sed -i -E "s/^#[[:space:]]*(${loc} UTF-8)$/\1/" /etc/locale.gen
+    elif ! grep -qE "^${loc} UTF-8$" /etc/locale.gen; then
+        echo "${loc} UTF-8" >> /etc/locale.gen
+    fi
+done
+locale-gen
 ROOT_SCRIPT
 )
 
