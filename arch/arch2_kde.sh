@@ -36,40 +36,44 @@ bash "$GIT_DIR/update.sh"
 "${PACMAN[@]}" plasma-meta
 
 KDE_APPS=(
-    kwalletmanager
-    power-profiles-daemon
-    dmidecode
-    geoclue
-    udisks2
-    dolphin
     konsole
-    kate
+    dolphin
     ark
-    okular
-    gwenview
-    kcalc
-    kdialog
-    kio-extras
-    kdegraphics-thumbnailers
-    ffmpegthumbs
-    partitionmanager
+    kwrite
     isoimagewriter
-    transmission-qt
-    kamoso
     kolourpaint
-    ksystemlog
-    kalk
-    kcharselect
+    gwenview
+    okular
     kcolorchooser
-    kclock
+    kcharselect
     krecorder
+    skanpage
+    kclock
+    kamoso
+    kalk
     filelight
+    mpv
+    transmission-qt
+    partitionmanager
+    kwalletmanager
+    kdegraphics-thumbnailers
+    kio-extras
 )
 
 "${PACMAN[@]}" "${KDE_APPS[@]}"
 
+# System support for Plasma
+KDE_SUPPORT=(
+    power-profiles-daemon
+    dmidecode
+    geoclue
+    udisks2
+)
+
+"${PACMAN[@]}" "${KDE_SUPPORT[@]}"
+
 ###############################################
-# Login manager and keyboard
+# Login manager
 ###############################################
 systemctl enable --force plasmalogin.service
 systemctl set-default graphical.target
@@ -105,8 +109,7 @@ systemctl enable power-profiles-daemon.service
     cronie \
     podman \
     distrobox \
-    starship \
-    mpv
+    starship
 
 # Reserve subordinate IDs for rootless containers.
 usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
@@ -207,8 +210,7 @@ ufw --force enable
     cups-pdf \
     hplip \
     sane \
-    sane-airscan \
-    skanpage
+    sane-airscan
 
 systemctl enable cups.service
 
