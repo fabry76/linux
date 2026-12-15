@@ -226,7 +226,6 @@ grep -q mdns_minimal /etc/nsswitch.conf ||
 systemctl enable ufw.service
 ufw default deny incoming
 ufw default allow outgoing
-ufw limit ssh
 ufw --force enable
 
 ###############################################
@@ -239,6 +238,18 @@ ufw --force enable
     sane-airscan
 
 systemctl enable cups.service
+
+if [[ -n "$(systemctl list-unit-files --no-legend cups-browsed.service)" ]]; then
+    systemctl disable cups-browsed.service
+fi
+
+AIRSCAN_CONF="/etc/sane.d/airscan.conf"
+
+if ! grep -qE '^[[:space:]]*scanner[[:space:]]*=' "$AIRSCAN_CONF"; then
+    sed -i \
+        '/^\[devices\]$/a scanner = http://192.168.1.10/eSCL' \
+        "$AIRSCAN_CONF"
+fi
 
 if [[ -f /etc/cups/cups-pdf.conf ]]; then
     sed -i "s|^#\{0,1\}Out .*|Out $TARGET_HOME/Documents|" /etc/cups/cups-pdf.conf
