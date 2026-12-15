@@ -315,4 +315,6 @@ else
     echo "No desktop selected; skipping KDE installation."
 fi
 
+bash "$SCRIPT_DIR/hard_arch.sh"
+
 echo "Arch setup complete. Reboot to apply changes."
