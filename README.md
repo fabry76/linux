@@ -5,7 +5,7 @@ installed minimal Linux system, typically without a desktop environment. They
 are not intended to install the operating system from an ISO.
 
 Settings and app choices reflect my hardware and preferences; adapt them to
-your system.
+your system\needs.
 
 AI was used to review and optimize these scripts.
 
