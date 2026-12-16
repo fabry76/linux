@@ -263,6 +263,9 @@ if [[ "${DISTROBOX:-n}" == "y" ]]; then
 	bash "$SCRIPT_DIR/distrobox.sh"
 fi
 
+###############################################
+# SSH connection test
+###############################################
 if [[ "$SSH_TEST_REQUIRED" == true ]]; then
 	echo "Testing SSH connection..."
 	ssh -o BatchMode=yes -T git@github.com || true
