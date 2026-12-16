@@ -80,4 +80,18 @@ if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
         "$TARGET_USER" "$INSTALL_OFFICE"
 fi
 
+###############################################
+# KDE user session setup
+###############################################
+USER_SCRIPT="$GIT_DIR/user_customization.sh"
+if [[ -f "$USER_SCRIPT" ]]; then
+    runuser -u "$TARGET_USER" -- env \
+        HOME="$TARGET_HOME" \
+        DESKTOP_CHOICE=1 \
+        DISTRO=arch \
+        DISTROBOX=y \
+        RUN_FASTGATE=n \
+        bash "$USER_SCRIPT"
+fi
+
 echo "KDE setup complete."

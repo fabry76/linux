@@ -14,20 +14,6 @@ if [[ "$EUID" -ne 0 ]]; then
     exit 1
 fi
 
-TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
-
-if [[ -z "$TARGET_HOME" ]]; then
-    echo "ERROR: User $TARGET_USER not found." >&2
-    exit 1
-fi
-
-###############################################
-# Full verbose logging
-###############################################
-LOG_FILE="$TARGET_HOME/install.log"
-runuser -u "$TARGET_USER" -- touch "$LOG_FILE"
-exec > >(runuser -u "$TARGET_USER" -- tee -a "$LOG_FILE") 2>&1
-
 if [[ -z "$DESKTOP_CHOICE" ]]; then
     while :; do
         echo "Which desktop environment would you like to install?"
@@ -47,6 +33,13 @@ case "$DESKTOP_CHOICE" in
         exit 1
         ;;
 esac
+
+TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+
+if [[ -z "$TARGET_HOME" ]]; then
+    echo "ERROR: User $TARGET_USER not found." >&2
+    exit 1
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GIT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -139,7 +132,6 @@ usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
 # System utilities
 ###############################################
 "${PACMAN[@]}" \
-    openssh \
     wget \
     rclone \
     unrar \
@@ -287,20 +279,8 @@ SuspendState=freeze
 EOF
 
 ###############################################
-# Plymouth splash
+# Plymouth thee
 ###############################################
-PLYMOUTH_BACKGROUND="$GIT_DIR/etc/arch-linux/arch.png"
-if [[ ! -f "$PLYMOUTH_BACKGROUND" ]]; then
-    echo "ERROR: Plymouth background not found: $PLYMOUTH_BACKGROUND" >&2
-    exit 1
-fi
-
-PLYMOUTH_WATERMARK="/usr/share/plymouth/themes/spinner/watermark.png"
-# Replace the unowned watermark left behind by an earlier run.
-"${PACMAN[@]}" --overwrite "$PLYMOUTH_WATERMARK" plymouth
-
-install -D -m 644 "$PLYMOUTH_BACKGROUND" \
-    /usr/share/plymouth/themes/spinner/background-tile.png
 plymouth-set-default-theme -R spinner
 
 ###############################################
@@ -308,28 +288,12 @@ plymouth-set-default-theme -R spinner
 ###############################################
 if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
     bash "$GIT_DIR/fastgate.sh" "$TARGET_USER"
+    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
+        git config --global user.email "$GIT_USER_EMAIL"
     install_fonts "Ubuntu" "$TARGET_HOME/Fastgate/Varie/fonts/ubuntu" \
         "/usr/local/share/fonts/ubuntu"
     install_fonts "MS Core" "$TARGET_HOME/Fastgate/Varie/fonts/ms-fonts" \
         "/usr/local/share/fonts/ms-fonts"
-fi
-
-###############################################
-# Git identity
-###############################################
-CURRENT_GIT_USER_NAME="$(
-    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
-        git config --global --get user.name 2>/dev/null || true
-)"
-
-if [[ -z "$CURRENT_GIT_USER_NAME" ]]; then
-    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
-        git config --global user.name "fabry76"
-fi
-
-if [[ -n "$GIT_USER_EMAIL" ]]; then
-    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
-        git config --global user.email "$GIT_USER_EMAIL"
 fi
 
 if [[ "$DESKTOP_CHOICE" == "1" ]]; then
@@ -340,20 +304,5 @@ else
 fi
 
 bash "$SCRIPT_DIR/hard_arch.sh"
-
-###############################################
-# User session setup
-###############################################
-USER_SCRIPT="$GIT_DIR/user_customization.sh"
-if [[ -f "$USER_SCRIPT" ]]; then
-    runuser -u "$TARGET_USER" -- env \
-        HOME="$TARGET_HOME" \
-        DESKTOP_CHOICE="$DESKTOP_CHOICE" \
-        DISTRO=arch \
-        DISTROBOX=y \
-        RUN_FASTGATE="$RUN_FASTGATE" \
-        GIT_USER_EMAIL="$GIT_USER_EMAIL" \
-        bash "$USER_SCRIPT"
-fi
 
 echo "Arch setup complete. Reboot to apply changes."

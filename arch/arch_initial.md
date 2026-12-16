@@ -191,6 +191,13 @@ sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 5/; s/^#Color/Color/' /mnt/e
 arch-chroot /mnt /bin/bash
 ```
 
+Initialize and populate the installed system's pacman keyring before installing additional packages. `pacstrap -K` gives the target its own keyring, separate from the live ISO:
+
+```bash
+pacman-key --init
+pacman-key --populate archlinux
+```
+
 **All following steps (5 to 10) run inside the chroot.**
 
 ## 5. Time, locale, keyboard, and hostname
@@ -274,12 +281,12 @@ grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB --mo
 
 ### 8.2 Configure GRUB
 
-Rewrite `/etc/default/grub` in one go instead of editing it line by line. It shows the menu for 3 seconds, keeps both kernels as top-level entries, boots `linux` (first entry) by default, and sets the LUKS device, TPM2 auto-unlock, root volume, and security modules. The LUKS UUID is read automatically:
+Rewrite `/etc/default/grub` in one go instead of editing it line by line. It shows the menu for 3 seconds, keeps both kernels as top-level entries, boots `linux` by default regardless of entry order, and sets the LUKS device, TPM2 auto-unlock, root volume, and security modules. The LUKS UUID is read automatically:
 
 ```bash
 LUKS_UUID=$(blkid -s UUID -o value /dev/nvme0n1p2)
 tee /etc/default/grub << END
-GRUB_DEFAULT=0
+GRUB_DEFAULT="Arch Linux, with Linux linux"
 GRUB_TIMEOUT=3
 GRUB_TIMEOUT_STYLE=menu
 GRUB_DISTRIBUTOR="Arch"
@@ -340,12 +347,14 @@ sbctl create-keys
 sbctl enroll-keys -m
 ```
 
-Sign the kernels, GRUB, and fwupd, then verify:
+Sign the kernels, GRUB and its EFI helper images, and fwupd, then verify:
 
 ```bash
 sbctl sign -s /boot/vmlinuz-linux
 sbctl sign -s /boot/vmlinuz-linux-lts
 sbctl sign -s /boot/EFI/GRUB/grubx64.efi
+sbctl sign -s /boot/grub/x86_64-efi/core.efi
+sbctl sign -s /boot/grub/x86_64-efi/grub.efi
 sbctl sign -s /usr/lib/fwupd/efi/fwupdx64.efi -o /usr/lib/fwupd/efi/fwupdx64.efi.signed
 sbctl verify
 ```
@@ -416,8 +425,38 @@ If automatic unlock fails after a firmware update or a Secure Boot key change, u
 
 ## 13. Maintenance notes
 
-After every `grub` package update, rerun the `grub-install` command from step 8.1, then re-sign:
+`sbctl` installs hooks that automatically re-sign tracked EFI files after kernel and bootloader package updates. GRUB still needs its EFI image rebuilt after a `grub` package update. Install a pacman hook once to do that automatically; it checks that `/boot` is mounted as the EFI partition before writing to it:
 
 ```bash
-sbctl sign-all
+install -d -m 0755 /usr/local/libexec /etc/pacman.d/hooks
+tee /usr/local/libexec/reinstall-grub-secureboot <<'END'
+#!/usr/bin/bash
+set -euo pipefail
+
+if ! /usr/bin/mountpoint -q /boot; then
+    echo "ERROR: /boot is not mounted; refusing to reinstall GRUB." >&2
+    exit 1
+fi
+
+if [[ "$(/usr/bin/findmnt -n -o FSTYPE --target /boot)" != "vfat" ]]; then
+    echo "ERROR: /boot is not a vfat EFI partition; refusing to reinstall GRUB." >&2
+    exit 1
+fi
+
+/usr/bin/grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB --modules="tpm part_gpt" --disable-shim-lock --no-nvram
+/usr/bin/sbctl sign-all
+END
+chmod 0755 /usr/local/libexec/reinstall-grub-secureboot
+
+tee /etc/pacman.d/hooks/zzzz-reinstall-grub.hook <<'END'
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = grub
+
+[Action]
+Description = Reinstalling and signing GRUB after update
+When = PostTransaction
+Exec = /usr/local/libexec/reinstall-grub-secureboot
+END
 ```
