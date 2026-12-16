@@ -90,7 +90,8 @@ if [[ -f "$USER_SCRIPT" ]]; then
         DESKTOP_CHOICE=1 \
         DISTRO=arch \
         DISTROBOX=y \
-        RUN_FASTGATE=n \
+        RUN_FASTGATE="${RUN_FASTGATE:-n}" \
+        GIT_USER_EMAIL="${GIT_USER_EMAIL:-}" \
         bash "$USER_SCRIPT"
 fi
 

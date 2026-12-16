@@ -47,6 +47,7 @@ GIT_DIR="$(dirname "$SCRIPT_DIR")"
 source "$GIT_DIR/questions.sh"
 GIT_USER_EMAIL=""
 ask_fastgate
+export RUN_FASTGATE GIT_USER_EMAIL
 
 install_fonts() {
     local label="$1"
