@@ -29,7 +29,6 @@ Step-by-step guide to run over SSH from a live ISO.
 10. [Secure Boot keys](#10-secure-boot-keys)
 11. [Exit and reboot](#11-exit-and-reboot)
 12. [TPM2 enrollment](#12-tpm2-enrollment)
-13. [Maintenance notes](#13-maintenance-notes)
 
 ---
 
@@ -365,6 +364,44 @@ If key enrollment fails with `File is immutable`, run `chattr -i` on each efivar
 chattr -i <file>
 ```
 
+### 10.1 Automatic GRUB reinstallation
+
+The `sbctl` package signs tracked EFI files automatically after kernel and bootloader updates. The pacman hook below adds the same protection for GRUB itself, whose EFI image must be rebuilt after a `grub` package update:
+
+```bash
+install -d -m 0755 /usr/local/libexec /etc/pacman.d/hooks
+tee /usr/local/libexec/reinstall-grub-secureboot <<'END'
+#!/usr/bin/bash
+set -euo pipefail
+
+if ! /usr/bin/mountpoint -q /boot; then
+    echo "ERROR: /boot is not mounted; refusing to reinstall GRUB." >&2
+    exit 1
+fi
+
+if [[ "$(/usr/bin/findmnt -n -o FSTYPE --target /boot)" != "vfat" ]]; then
+    echo "ERROR: /boot is not a vfat EFI partition; refusing to reinstall GRUB." >&2
+    exit 1
+fi
+
+/usr/bin/grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB --modules="tpm part_gpt" --disable-shim-lock --no-nvram
+/usr/bin/sbctl sign-all
+END
+chmod 0755 /usr/local/libexec/reinstall-grub-secureboot
+
+tee /etc/pacman.d/hooks/zzzz-reinstall-grub.hook <<'END'
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = grub
+
+[Action]
+Description = Reinstalling and signing GRUB after update
+When = PostTransaction
+Exec = /usr/local/libexec/reinstall-grub-secureboot
+END
+```
+
 ## 11. Exit and reboot
 
 Leave the chroot, unmount, and reboot:
@@ -422,41 +459,3 @@ reboot
 ```
 
 If automatic unlock fails after a firmware update or a Secure Boot key change, unlock with the passphrase or recovery key and repeat step 12.2.
-
-## 13. Maintenance notes
-
-`sbctl` installs hooks that automatically re-sign tracked EFI files after kernel and bootloader package updates. GRUB still needs its EFI image rebuilt after a `grub` package update. Install a pacman hook once to do that automatically; it checks that `/boot` is mounted as the EFI partition before writing to it:
-
-```bash
-install -d -m 0755 /usr/local/libexec /etc/pacman.d/hooks
-tee /usr/local/libexec/reinstall-grub-secureboot <<'END'
-#!/usr/bin/bash
-set -euo pipefail
-
-if ! /usr/bin/mountpoint -q /boot; then
-    echo "ERROR: /boot is not mounted; refusing to reinstall GRUB." >&2
-    exit 1
-fi
-
-if [[ "$(/usr/bin/findmnt -n -o FSTYPE --target /boot)" != "vfat" ]]; then
-    echo "ERROR: /boot is not a vfat EFI partition; refusing to reinstall GRUB." >&2
-    exit 1
-fi
-
-/usr/bin/grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB --modules="tpm part_gpt" --disable-shim-lock --no-nvram
-/usr/bin/sbctl sign-all
-END
-chmod 0755 /usr/local/libexec/reinstall-grub-secureboot
-
-tee /etc/pacman.d/hooks/zzzz-reinstall-grub.hook <<'END'
-[Trigger]
-Operation = Upgrade
-Type = Package
-Target = grub
-
-[Action]
-Description = Reinstalling and signing GRUB after update
-When = PostTransaction
-Exec = /usr/local/libexec/reinstall-grub-secureboot
-END
-```
