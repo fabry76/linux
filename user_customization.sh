@@ -181,6 +181,8 @@ install_if_changed \
 ###############################################
 # Git setup
 ###############################################
+SSH_TEST_REQUIRED=false
+
 if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
 	if [[ -z "${GIT_USER_EMAIL:-}" ]]; then
 		echo "ERROR: Git email is required when Fastgate is enabled." >&2
@@ -200,6 +202,8 @@ if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
 		echo
 		echo "Skipping Git setup."
 	else
+		SSH_TEST_REQUIRED=true
+
 		# SSH directory
 		mkdir -p "$HOME/.ssh"
 		chmod 700 "$HOME/.ssh"
@@ -249,11 +253,6 @@ IdentitiesOnly yes'
 			git remote add origin "$REMOTE_URL"
 		fi
 
-		# Test SSH
-		echo "Testing SSH connection..."
-		ssh -o BatchMode=yes -T git@github.com || true
-
-		echo "Git setup completed successfully"
 	fi
 fi
 
@@ -262,6 +261,12 @@ fi
 ###############################################
 if [[ "${DISTROBOX:-n}" == "y" ]]; then
 	bash "$SCRIPT_DIR/distrobox.sh"
+fi
+
+if [[ "$SSH_TEST_REQUIRED" == true ]]; then
+	echo "Testing SSH connection..."
+	ssh -o BatchMode=yes -T git@github.com || true
+	echo "Git setup completed."
 fi
 
 ###############################################

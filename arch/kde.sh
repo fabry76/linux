@@ -7,6 +7,8 @@ set -euo pipefail
 TARGET_USER="${1:-fabri}"
 INSTALL_FLATPAK="${2:-y}"
 INSTALL_OFFICE="${3:-1}"
+RUN_FASTGATE="${4:-n}"
+GIT_USER_EMAIL="${5:-}"
 
 if [[ "$EUID" -ne 0 ]]; then
     echo "ERROR: This script must be run as root (sudo)." >&2
@@ -90,7 +92,8 @@ if [[ -f "$USER_SCRIPT" ]]; then
         DESKTOP_CHOICE=1 \
         DISTRO=arch \
         DISTROBOX=y \
-        RUN_FASTGATE=n \
+        RUN_FASTGATE="$RUN_FASTGATE" \
+        GIT_USER_EMAIL="$GIT_USER_EMAIL" \
         bash "$USER_SCRIPT"
 fi
 

@@ -194,13 +194,13 @@ for browser in "${BROWSERS[@]}"; do
 
     case "$browser" in
         1)
-            bash "$SCRIPT_DIR/brave.sh"
+            bash "$GIT_DIR/brave.sh"
             ;;
         2)
-            bash "$SCRIPT_DIR/chrome.sh"
+            bash "$GIT_DIR/chrome.sh"
             ;;
         3)
-            bash "$SCRIPT_DIR/firefox.sh"
+            bash "$GIT_DIR/firefox.sh"
             ;;
     esac
 done
@@ -213,7 +213,7 @@ case "$INSTALL_OFFICE" in
         echo "ONLYOFFICE installation delegated to the desktop setup."
         ;;
     2)
-        bash "$SCRIPT_DIR/nextcloud.sh"
+    bash "$GIT_DIR/nextcloud.sh"
         ;;
     3)
         echo "Skipping office suite installation."
@@ -228,7 +228,7 @@ esac
 # Visual Studio Code
 ###############################################
 if [[ "$INSTALL_VSCODE" =~ ^[Yy]$ ]]; then
-    bash "$SCRIPT_DIR/vscode.sh"
+    bash "$GIT_DIR/vscode.sh"
 fi
 
 ###############################################

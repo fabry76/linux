@@ -132,6 +132,7 @@ usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
 # System utilities
 ###############################################
 "${PACMAN[@]}" \
+    openssh \
     wget \
     rclone \
     unrar \
@@ -300,17 +301,34 @@ plymouth-set-default-theme -R spinner
 ###############################################
 if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
     bash "$GIT_DIR/fastgate.sh" "$TARGET_USER"
-    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
-        git config --global user.email "$GIT_USER_EMAIL"
     install_fonts "Ubuntu" "$TARGET_HOME/Fastgate/Varie/fonts/ubuntu" \
         "/usr/local/share/fonts/ubuntu"
     install_fonts "MS Core" "$TARGET_HOME/Fastgate/Varie/fonts/ms-fonts" \
         "/usr/local/share/fonts/ms-fonts"
 fi
 
+###############################################
+# Git identity
+###############################################
+CURRENT_GIT_USER_NAME="$(
+    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
+        git config --global --get user.name 2>/dev/null || true
+)"
+
+if [[ -z "$CURRENT_GIT_USER_NAME" ]]; then
+    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
+        git config --global user.name "fabry76"
+fi
+
+if [[ -n "$GIT_USER_EMAIL" ]]; then
+    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
+        git config --global user.email "$GIT_USER_EMAIL"
+fi
+
 if [[ "$DESKTOP_CHOICE" == "1" ]]; then
     bash "$SCRIPT_DIR/kde.sh" \
-        "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
+        "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE" \
+        "$RUN_FASTGATE" "$GIT_USER_EMAIL"
 else
     echo "No desktop selected; skipping KDE installation."
 fi
