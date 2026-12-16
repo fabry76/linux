@@ -17,17 +17,17 @@ RUN_FASTGATE="${RUN_FASTGATE:-N}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 case "$DESKTOP_CHOICE" in
+	0)
+		echo "No desktop selected; skipping desktop-specific configuration."
+		;;
 	1)
 		echo "KDE desktop selected."
 		;;
 	2)
 		echo "GNOME desktop selected."
 		;;
-	"")
-		echo "No desktop selected; skipping desktop-specific configuration."
-		;;
 	*)
-		echo "Invalid desktop choice"
+		echo "Invalid desktop choice: '$DESKTOP_CHOICE' (expected 0, 1, or 2)." >&2
 		exit 1
 		;;
 esac

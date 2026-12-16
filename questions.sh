@@ -23,14 +23,15 @@
 ask_desktop() {
     while :; do
         echo "Which desktop environment would you like to install?"
+        echo "0) None"
         echo "1) KDE"
         echo "2) GNOME"
         echo
-        echo "Please enter 1 for KDE or 2 for GNOME."
+        echo "Please enter 0 for none, 1 for KDE, or 2 for GNOME."
         echo
         read -rp "Selection: " DESKTOP_CHOICE
 
-        [[ "$DESKTOP_CHOICE" =~ ^[12]$ ]] && break
+        [[ "$DESKTOP_CHOICE" =~ ^[012]$ ]] && break
     done
     echo
 }

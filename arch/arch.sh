@@ -327,12 +327,26 @@ fi
 
 if [[ "$DESKTOP_CHOICE" == "1" ]]; then
     bash "$SCRIPT_DIR/kde.sh" \
-        "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE" \
-        "$RUN_FASTGATE" "$GIT_USER_EMAIL"
+        "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
 else
     echo "No desktop selected; skipping KDE installation."
 fi
 
 bash "$SCRIPT_DIR/hard_arch.sh"
+
+###############################################
+# User session setup
+###############################################
+USER_SCRIPT="$GIT_DIR/user_customization.sh"
+if [[ -f "$USER_SCRIPT" ]]; then
+    runuser -u "$TARGET_USER" -- env \
+        HOME="$TARGET_HOME" \
+        DESKTOP_CHOICE="$DESKTOP_CHOICE" \
+        DISTRO=arch \
+        DISTROBOX=y \
+        RUN_FASTGATE="$RUN_FASTGATE" \
+        GIT_USER_EMAIL="$GIT_USER_EMAIL" \
+        bash "$USER_SCRIPT"
+fi
 
 echo "Arch setup complete. Reboot to apply changes."
