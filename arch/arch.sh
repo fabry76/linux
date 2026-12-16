@@ -14,6 +14,20 @@ if [[ "$EUID" -ne 0 ]]; then
     exit 1
 fi
 
+TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+
+if [[ -z "$TARGET_HOME" ]]; then
+    echo "ERROR: User $TARGET_USER not found." >&2
+    exit 1
+fi
+
+###############################################
+# Full verbose logging
+###############################################
+LOG_FILE="$TARGET_HOME/install.log"
+runuser -u "$TARGET_USER" -- touch "$LOG_FILE"
+exec > >(runuser -u "$TARGET_USER" -- tee -a "$LOG_FILE") 2>&1
+
 if [[ -z "$DESKTOP_CHOICE" ]]; then
     while :; do
         echo "Which desktop environment would you like to install?"
@@ -33,13 +47,6 @@ case "$DESKTOP_CHOICE" in
         exit 1
         ;;
 esac
-
-TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
-
-if [[ -z "$TARGET_HOME" ]]; then
-    echo "ERROR: User $TARGET_USER not found." >&2
-    exit 1
-fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GIT_DIR="$(dirname "$SCRIPT_DIR")"
