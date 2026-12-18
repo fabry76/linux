@@ -236,7 +236,8 @@ ufw --force enable
     cups \
     cups-pdf \
     sane \
-    sane-airscan
+    sane-airscan \
+    system-config-printer
 
 systemctl enable cups.service
 
