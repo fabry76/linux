@@ -2,12 +2,9 @@
 set -euo pipefail
 
 ###############################################
-# Arguments and environment validation
+# Arguments
 ###############################################
 TARGET_USER="${1:-fabri}"
-INSTALL_FLATPAK="${INSTALL_FLATPAK:-${2:-}}"
-INSTALL_OFFICE="${INSTALL_OFFICE:-${3:-}}"
-DESKTOP_CHOICE="${DESKTOP_CHOICE:-}"
 
 if [[ "$EUID" -ne 0 ]]; then
     echo "ERROR: This script must be run as root (sudo)." >&2
@@ -24,14 +21,11 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GIT_DIR="$(dirname "$SCRIPT_DIR")"
 
-source "$GIT_DIR/questions.sh"
-
 DISTRO=arch
 export DISTRO
-run_arch_installer_questions
 
-export RUN_FASTGATE GIT_USER_EMAIL DISTROBOX RUN_HARDENING
-export INSTALL_VSCODE INSTALL_FLATPAK INSTALL_OFFICE DESKTOP_CHOICE
+source "$GIT_DIR/questions.sh"
+run_installer_questions "${2:-}" "${3:-}"
 
 install_fonts() {
     local label="$1"

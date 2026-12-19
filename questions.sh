@@ -54,6 +54,25 @@ ask_desktop() {
 # Main browsers
 ###############################################
 
+parse_browser_selection() {
+    local browser
+    local -a selected=()
+
+    BROWSERS=()
+    IFS=',' read -ra selected <<< "${1:-}"
+
+    for browser in "${selected[@]}"; do
+        browser="${browser//[[:space:]]/}"
+        [[ "$browser" =~ ^[123]$ ]] || {
+            BROWSERS=()
+            return 1
+        }
+        BROWSERS+=("$browser")
+    done
+
+    ((${#BROWSERS[@]} > 0))
+}
+
 ask_browsers() {
     while :; do
         echo "Which main browser would you like to install?"
@@ -65,18 +84,7 @@ ask_browsers() {
         echo
         read -rp "Selection: " BROWSER_SELECTION
 
-        VALID=true
-        IFS=',' read -ra BROWSERS <<< "$BROWSER_SELECTION"
-
-        for browser in "${BROWSERS[@]}"; do
-            browser="${browser// /}"
-            [[ $browser =~ ^[123]$ ]] || {
-                VALID=false
-                break
-            }
-        done
-
-        $VALID && break
+        parse_browser_selection "$BROWSER_SELECTION" && break
     done
     echo
 }
@@ -265,11 +273,22 @@ ask_hostname() {
 ###############################################
 
 run_installer_questions() {
+    local arch_flatpak_arg="${1:-}"
+    local arch_office_arg="${2:-}"
+    local is_arch=false
 
     # Initialize distro-specific variables
     NEW_HOSTNAME=""
-    DISTROBOX="n"
-    GIT_USER_EMAIL=""
+    if [[ "${DISTRO:-}" == "arch" ]]; then
+        is_arch=true
+        GIT_USER_EMAIL="${GIT_USER_EMAIL:-}"
+        DISTROBOX="${DISTROBOX:-}"
+        INSTALL_FLATPAK="${INSTALL_FLATPAK:-$arch_flatpak_arg}"
+        INSTALL_OFFICE="${INSTALL_OFFICE:-$arch_office_arg}"
+    else
+        DISTROBOX="n"
+        GIT_USER_EMAIL=""
+    fi
 
     # Hostname: Fedora only
     if [[ "$DISTRO" == "fedora" ]]; then
@@ -282,12 +301,18 @@ run_installer_questions() {
            grep -qx "installed"; then
         DESKTOP_CHOICE="2"
         echo "Ubuntu GNOME is already installed; skipping desktop selection."
+    elif [[ "$is_arch" == true && -n "${DESKTOP_CHOICE:-}" ]]; then
+        [[ "$DESKTOP_CHOICE" =~ ^[01]$ ]] ||
+            { echo "ERROR: Invalid desktop choice: $DESKTOP_CHOICE" >&2; exit 1; }
     else
         ask_desktop
     fi
 
     if [[ "$DISTRO" == "ubuntu" ]]; then
         BROWSERS=("1" "3")
+    elif [[ "$is_arch" == true && -n "${BROWSER_SELECTION:-}" ]]; then
+        parse_browser_selection "$BROWSER_SELECTION" ||
+            { echo "ERROR: Invalid browser selection: $BROWSER_SELECTION" >&2; exit 1; }
     else
         ask_browsers
     fi
@@ -295,101 +320,64 @@ run_installer_questions() {
     # Ubuntu uses Snap applications instead of Flatpak.
     if [[ "$DISTRO" == "ubuntu" ]]; then
         INSTALL_FLATPAK="n"
+    elif [[ "$is_arch" == true ]]; then
+        INSTALL_FLATPAK="${INSTALL_FLATPAK:-y}"
     else
         INSTALL_FLATPAK="y"
     fi
-
-    ask_office
-    if [[ "$DISTRO" != "ubuntu" ]]; then
-        ask_distrobox
-    fi
-    if [[ "$DISTROBOX" == "y" ]]; then
-        INSTALL_VSCODE="N"
-    else
-        ask_vscode
-    fi
-    ask_fastgate
-    ask_hardening
-}
-
-###############################################
-# Arch installer
-###############################################
-
-run_arch_installer_questions() {
-
-    NEW_HOSTNAME=""
-    GIT_USER_EMAIL="${GIT_USER_EMAIL:-}"
-    DISTROBOX="${DISTROBOX:-}"
-
-    if [[ -z "${DESKTOP_CHOICE:-}" ]]; then
-        ask_desktop
-    else
-        [[ "$DESKTOP_CHOICE" =~ ^[01]$ ]] ||
-            { echo "ERROR: Invalid desktop choice: $DESKTOP_CHOICE" >&2; exit 1; }
-    fi
-
-    if [[ -z "${BROWSER_SELECTION:-}" ]]; then
-        ask_browsers
-    else
-        VALID=true
-        IFS=',' read -ra BROWSERS <<< "$BROWSER_SELECTION"
-        for browser in "${BROWSERS[@]}"; do
-            browser="${browser// /}"
-            [[ "$browser" =~ ^[123]$ ]] || VALID=false
-        done
-        $VALID || { echo "ERROR: Invalid browser selection: $BROWSER_SELECTION" >&2; exit 1; }
-    fi
-
-    if [[ -z "${BROWSERS[*]:-}" ]]; then
-        IFS=',' read -ra BROWSERS <<< "$BROWSER_SELECTION"
-    fi
-
-    INSTALL_FLATPAK="${INSTALL_FLATPAK:-y}"
     [[ "$INSTALL_FLATPAK" =~ ^[YyNn]$ ]] ||
         { echo "ERROR: Invalid Flatpak choice: $INSTALL_FLATPAK" >&2; exit 1; }
 
-    if [[ -z "${INSTALL_OFFICE:-}" ]]; then
-        ask_office
-    else
+    if [[ "$is_arch" == true && -n "${INSTALL_OFFICE:-}" ]]; then
         [[ "$INSTALL_OFFICE" =~ ^[123]$ ]] ||
             { echo "ERROR: Invalid office suite choice: $INSTALL_OFFICE" >&2; exit 1; }
+    else
+        ask_office
     fi
 
-    if [[ -z "${DISTROBOX:-}" ]]; then
+    if [[ "$is_arch" == true ]]; then
+        if [[ -z "$DISTROBOX" ]]; then
+            ask_distrobox
+        else
+            [[ "$DISTROBOX" =~ ^[YyNn]$ ]] ||
+                { echo "ERROR: Invalid Distrobox choice: $DISTROBOX" >&2; exit 1; }
+            DISTROBOX="${DISTROBOX,,}"
+        fi
+    elif [[ "$DISTRO" != "ubuntu" ]]; then
         ask_distrobox
-    else
-        [[ "$DISTROBOX" =~ ^[YyNn]$ ]] ||
-            { echo "ERROR: Invalid Distrobox choice: $DISTROBOX" >&2; exit 1; }
-        DISTROBOX="${DISTROBOX,,}"
     fi
-
     if [[ "$DISTROBOX" == "y" ]]; then
-        INSTALL_VSCODE="n"
-    elif [[ -z "${INSTALL_VSCODE:-}" ]]; then
-        ask_vscode
-    else
+        if [[ "$is_arch" == true ]]; then
+            INSTALL_VSCODE="n"
+        else
+            INSTALL_VSCODE="N"
+        fi
+    elif [[ "$is_arch" == true && -n "${INSTALL_VSCODE:-}" ]]; then
         [[ "$INSTALL_VSCODE" =~ ^[YyNn]$ ]] ||
             { echo "ERROR: Invalid Visual Studio Code choice: $INSTALL_VSCODE" >&2; exit 1; }
+    else
+        ask_vscode
     fi
 
-    if [[ -z "${RUN_FASTGATE:-}" ]]; then
-        ask_fastgate
-    else
+    if [[ "$is_arch" == true && -n "${RUN_FASTGATE:-}" ]]; then
         [[ "$RUN_FASTGATE" =~ ^[YyNn]$ ]] ||
             { echo "ERROR: Invalid Fastgate choice: $RUN_FASTGATE" >&2; exit 1; }
         if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
             ask_fastgate_credentials
         fi
+    else
+        ask_fastgate
     fi
 
-    if [[ -z "${RUN_HARDENING:-}" ]]; then
-        ask_hardening
-    else
+    if [[ "$is_arch" == true && -n "${RUN_HARDENING:-}" ]]; then
         [[ "$RUN_HARDENING" =~ ^[YyNn]$ ]] ||
             { echo "ERROR: Invalid hardening choice: $RUN_HARDENING" >&2; exit 1; }
+    else
+        ask_hardening
     fi
 
-    export DESKTOP_CHOICE BROWSERS INSTALL_FLATPAK INSTALL_OFFICE DISTROBOX
-    export INSTALL_VSCODE RUN_FASTGATE RUN_HARDENING GIT_USER_EMAIL
+    if [[ "$is_arch" == true ]]; then
+        export DESKTOP_CHOICE BROWSERS INSTALL_FLATPAK INSTALL_OFFICE DISTROBOX
+        export INSTALL_VSCODE RUN_FASTGATE RUN_HARDENING GIT_USER_EMAIL
+    fi
 }
