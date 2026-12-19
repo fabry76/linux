@@ -24,12 +24,17 @@ write_if_changed() {
     printf "%s" "$content" > "$file"
 }
 
+SKIP_INSTALL=false
+
 case " ${ID:-} ${ID_LIKE:-} " in
     *" debian "*|*" ubuntu "*)
         PACKAGE_MANAGER="apt"
         ;;
     *" fedora "*|*" rhel "*|*" centos "*|*" rocky "*|*" almalinux "*)
         PACKAGE_MANAGER="dnf"
+        ;;
+    *" arch "*)
+        PACKAGE_MANAGER="pacman"
         ;;
     *)
         echo "ERROR: Unsupported distribution: ${ID:-unknown}." >&2
@@ -101,6 +106,13 @@ EOF
             echo "Nextcloud Office already installed."
         fi
         ;;
+    pacman)
+        SKIP_INSTALL=true
+        echo "Nextcloud Office is not available through Arch repositories."
+        echo "Skipping Nextcloud Office installation on Arch."
+        ;;
 esac
 
-echo "Nextcloud Office installation completed using $PACKAGE_MANAGER."
+if [[ "$SKIP_INSTALL" == false ]]; then
+    echo "Nextcloud Office installation completed using $PACKAGE_MANAGER."
+fi

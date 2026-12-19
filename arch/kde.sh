@@ -89,7 +89,7 @@ if [[ -f "$USER_SCRIPT" ]]; then
         HOME="$TARGET_HOME" \
         DESKTOP_CHOICE=1 \
         DISTRO=arch \
-        DISTROBOX=y \
+        DISTROBOX="${DISTROBOX:-n}" \
         RUN_FASTGATE="${RUN_FASTGATE:-n}" \
         GIT_USER_EMAIL="${GIT_USER_EMAIL:-}" \
         bash "$USER_SCRIPT"

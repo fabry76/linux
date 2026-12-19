@@ -31,6 +31,9 @@ case " ${ID:-} ${ID_LIKE:-} " in
     *" fedora "*|*" rhel "*|*" centos "*|*" rocky "*|*" almalinux "*)
         PACKAGE_MANAGER="dnf"
         ;;
+    *" arch "*)
+        PACKAGE_MANAGER="pacman"
+        ;;
     *)
         echo "ERROR: Unsupported distribution: ${ID:-unknown}." >&2
         exit 1
@@ -97,6 +100,13 @@ EOF
 
         if ! rpm -q firefox &>/dev/null; then
             dnf install -y firefox
+        else
+            echo "Package already installed: firefox"
+        fi
+        ;;
+    pacman)
+        if ! pacman -Q firefox >/dev/null 2>&1; then
+            pacman -S --needed --noconfirm firefox
         else
             echo "Package already installed: firefox"
         fi

@@ -31,6 +31,9 @@ case " ${ID:-} ${ID_LIKE:-} " in
     *" fedora "*|*" rhel "*|*" centos "*|*" rocky "*|*" almalinux "*)
         PACKAGE_MANAGER="dnf"
         ;;
+    *" arch "*)
+        PACKAGE_MANAGER="pacman"
+        ;;
     *)
         echo "ERROR: Unsupported distribution: ${ID:-unknown}." >&2
         exit 1
@@ -86,6 +89,18 @@ EOF
             dnf install -y google-chrome-stable
         else
             echo "Package already installed: google-chrome-stable"
+        fi
+        ;;
+    pacman)
+        if command -v yay >/dev/null 2>&1; then
+            yay -S --needed --noconfirm google-chrome
+        elif command -v paru >/dev/null 2>&1; then
+            paru -S --needed --noconfirm google-chrome
+        elif command -v flatpak >/dev/null 2>&1; then
+            flatpak install -y --noninteractive --system flathub com.google.Chrome
+        else
+            echo "ERROR: Chrome is not available from official Arch repositories; install yay, paru, or Flatpak." >&2
+            exit 1
         fi
         ;;
 esac

@@ -5,34 +5,14 @@ set -euo pipefail
 # Arguments and environment validation
 ###############################################
 TARGET_USER="${1:-fabri}"
-INSTALL_FLATPAK="${2:-y}"
-INSTALL_OFFICE="${3:-1}"
+INSTALL_FLATPAK="${INSTALL_FLATPAK:-${2:-}}"
+INSTALL_OFFICE="${INSTALL_OFFICE:-${3:-}}"
 DESKTOP_CHOICE="${DESKTOP_CHOICE:-}"
 
 if [[ "$EUID" -ne 0 ]]; then
     echo "ERROR: This script must be run as root (sudo)." >&2
     exit 1
 fi
-
-if [[ -z "$DESKTOP_CHOICE" ]]; then
-    while :; do
-        echo "Which desktop environment would you like to install?"
-        echo "1) KDE"
-        echo "0) None"
-        read -rp "Selection [0/1]: " DESKTOP_CHOICE
-        [[ "$DESKTOP_CHOICE" =~ ^[01]$ ]] && break
-        echo "Please enter 1 for KDE or 0 for none."
-    done
-fi
-
-case "$DESKTOP_CHOICE" in
-    0 | 1)
-        ;;
-    *)
-        echo "ERROR: Invalid desktop choice: $DESKTOP_CHOICE" >&2
-        exit 1
-        ;;
-esac
 
 TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
 
@@ -45,9 +25,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GIT_DIR="$(dirname "$SCRIPT_DIR")"
 
 source "$GIT_DIR/questions.sh"
-GIT_USER_EMAIL=""
-ask_fastgate
-export RUN_FASTGATE GIT_USER_EMAIL
+
+DISTRO=arch
+export DISTRO
+run_arch_installer_questions
+
+export RUN_FASTGATE GIT_USER_EMAIL DISTROBOX RUN_HARDENING
+export INSTALL_VSCODE INSTALL_FLATPAK INSTALL_OFFICE DESKTOP_CHOICE
 
 install_fonts() {
     local label="$1"
@@ -111,7 +95,15 @@ systemctl enable bluetooth.service
 ###############################################
 # Browsers
 ###############################################
-"${PACMAN[@]}" firefox
+for browser in "${BROWSERS[@]}"; do
+    browser="${browser// /}"
+
+    case "$browser" in
+        1) bash "$GIT_DIR/brave.sh" ;;
+        2) bash "$GIT_DIR/chrome.sh" ;;
+        3) bash "$GIT_DIR/firefox.sh" ;;
+    esac
+done
 
 ###############################################
 # Applications and containers
@@ -123,11 +115,16 @@ systemctl enable bluetooth.service
     fastfetch \
     cronie \
     podman \
-    distrobox \
     starship
 
+if [[ "$DISTROBOX" == "y" ]]; then
+    "${PACMAN[@]}" distrobox
+fi
+
 # Reserve subordinate IDs for rootless containers.
-usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
+if [[ "$DISTROBOX" == "y" ]]; then
+    usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$TARGET_USER"
+fi
 
 ###############################################
 # System utilities
@@ -258,11 +255,6 @@ if [[ -f /etc/cups/cups-pdf.conf ]]; then
 fi
 
 ###############################################
-# Fastgate SMB client
-###############################################
-"${PACMAN[@]}" cifs-utils smbclient
-
-###############################################
 # Firmware and CPU services
 ###############################################
 if grep -qs GenuineIntel /proc/cpuinfo; then
@@ -289,6 +281,7 @@ plymouth-set-default-theme -R spinner
 # Fastgate setup
 ###############################################
 if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
+    "${PACMAN[@]}" cifs-utils smbclient
     bash "$GIT_DIR/fastgate.sh" "$TARGET_USER"
     runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
         git config --global user.email "$GIT_USER_EMAIL"
@@ -298,6 +291,30 @@ if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
         "/usr/local/share/fonts/ms-fonts"
 fi
 
+###############################################
+# Office suite
+###############################################
+case "$INSTALL_OFFICE" in
+    1)
+        if [[ "$DESKTOP_CHOICE" != "1" ]]; then
+            DESKTOP_CHOICE=1 bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
+        fi
+        ;;
+    2)
+        echo "Nextcloud Office is not available through Arch repositories; skipping."
+        ;;
+    3)
+        echo "Skipping office suite installation."
+        ;;
+esac
+
+###############################################
+# Visual Studio Code
+###############################################
+if [[ "$INSTALL_VSCODE" =~ ^[Yy]$ ]]; then
+    bash "$GIT_DIR/vscode.sh"
+fi
+
 if [[ "$DESKTOP_CHOICE" == "1" ]]; then
     bash "$SCRIPT_DIR/kde.sh" \
         "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
@@ -305,6 +322,10 @@ else
     echo "No desktop selected; skipping KDE installation."
 fi
 
-bash "$SCRIPT_DIR/hard_arch.sh"
+if [[ "$RUN_HARDENING" =~ ^[Yy]$ ]]; then
+    bash "$SCRIPT_DIR/hard_arch.sh"
+else
+    echo "Skipping system hardening."
+fi
 
 echo "Arch setup complete. Reboot to apply changes."

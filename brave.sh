@@ -20,6 +20,9 @@ case " ${ID:-} ${ID_LIKE:-} " in
     *" fedora "*|*" rhel "*|*" centos "*|*" rocky "*|*" almalinux "*)
         PACKAGE_MANAGER="dnf"
         ;;
+    *" arch "*)
+        PACKAGE_MANAGER="pacman"
+        ;;
     *)
         echo "ERROR: Unsupported distribution: ${ID:-unknown}." >&2
         exit 1
@@ -91,6 +94,18 @@ EOF
             dnf install -y "$PKG"
         else
             echo "Package already installed: $PKG"
+        fi
+        ;;
+    pacman)
+        if command -v flatpak >/dev/null 2>&1; then
+            flatpak install -y --noninteractive --system flathub com.brave.Browser
+        elif command -v yay >/dev/null 2>&1; then
+            yay -S --needed --noconfirm brave-bin
+        elif command -v paru >/dev/null 2>&1; then
+            paru -S --needed --noconfirm brave-bin
+        else
+            echo "ERROR: Brave is not available from official Arch repositories; install Flatpak, yay, or paru." >&2
+            exit 1
         fi
         ;;
 esac
