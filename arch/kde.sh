@@ -68,18 +68,5 @@ KDE_SUPPORT=(
 systemctl enable --force plasmalogin.service
 systemctl enable power-profiles-daemon.service
 systemctl set-default graphical.target
-# KDE user session setup
-###############################################
-USER_SCRIPT="$GIT_DIR/user_customization.sh"
-if [[ -f "$USER_SCRIPT" ]]; then
-    runuser -u "$TARGET_USER" -- env \
-        HOME="$TARGET_HOME" \
-        DESKTOP_CHOICE=1 \
-        DISTRO=arch \
-        DISTROBOX="${DISTROBOX:-n}" \
-        RUN_FASTGATE="${RUN_FASTGATE:-n}" \
-        GIT_USER_EMAIL="${GIT_USER_EMAIL:-}" \
-        bash "$USER_SCRIPT"
-fi
 
 echo "KDE setup complete."

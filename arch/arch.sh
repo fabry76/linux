@@ -332,3 +332,20 @@ else
 fi
 
 echo "Arch setup complete. Reboot to apply changes."
+
+###############################################
+# User session configuration
+###############################################
+USER_SCRIPT="$GIT_DIR/user_customization.sh"
+
+if [[ -f "$USER_SCRIPT" ]]; then
+    echo "Running user session script: $USER_SCRIPT"
+    runuser -u "$TARGET_USER" -- env \
+        HOME="$TARGET_HOME" \
+        DESKTOP_CHOICE="$DESKTOP_CHOICE" \
+        DISTRO=arch \
+        DISTROBOX="${DISTROBOX:-n}" \
+        RUN_FASTGATE="${RUN_FASTGATE:-n}" \
+        GIT_USER_EMAIL="${GIT_USER_EMAIL:-}" \
+        bash "$USER_SCRIPT"
+fi
