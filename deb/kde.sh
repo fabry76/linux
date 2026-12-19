@@ -7,8 +7,6 @@ export DEBIAN_FRONTEND=noninteractive
 # Arguments and environment validation
 ###############################################
 TARGET_USER="${1:?Missing TARGET_USER (first argument)}"
-INSTALL_FLATPAK="${2:-n}"
-INSTALL_OFFICE="${3:-3}"
 DISTRO="${DISTRO:?DISTRO is not defined (the calling script must export it)}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GIT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -172,19 +170,3 @@ if [[ "$DISTRO" == "ubuntu" ]]; then
     fi
 fi
 
-###############################################
-# Flatpak
-###############################################
-if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] ||
-   [[ "$DISTRO" != "ubuntu" && "$INSTALL_OFFICE" == "1" ]]; then
-    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
-fi
-
-###############################################
-# Ubuntu Snap applications
-###############################################
-if [[ "$DISTRO" == "ubuntu" ]] && [[ "$INSTALL_OFFICE" == "1" ]]; then
-    if ! snap list onlyoffice-desktopeditors >/dev/null 2>&1; then
-        snap install onlyoffice-desktopeditors
-    fi
-fi

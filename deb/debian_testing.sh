@@ -177,12 +177,12 @@ case "$DESKTOP_CHOICE" in
     1)
         echo
         echo "Installing KDE Plasma..."
-        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
+        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER"
         ;;
     2)
         echo
         echo "Installing GNOME..."
-        bash "$SCRIPT_DIR/gnome.sh" "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
+        bash "$SCRIPT_DIR/gnome.sh" "$TARGET_USER"
         ;;
 esac
 
@@ -208,6 +208,10 @@ done
 ###############################################
 # Office
 ###############################################
+if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
+    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
+fi
+
 case "$INSTALL_OFFICE" in
     1)
         echo "ONLYOFFICE installation delegated to the desktop setup."

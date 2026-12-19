@@ -5,8 +5,6 @@ set -euo pipefail
 # Arguments and environment validation
 ###############################################
 TARGET_USER="${1:-fabri}"
-INSTALL_FLATPAK="${2:-y}"
-INSTALL_OFFICE="${3:-1}"
 
 if [[ "$EUID" -ne 0 ]]; then
     echo "ERROR: This script must be run as root (sudo)." >&2
@@ -60,7 +58,6 @@ KDE_SUPPORT=(
     power-profiles-daemon
     dmidecode
     geoclue
-    udisks2
 )
 
 "${PACMAN[@]}" "${KDE_SUPPORT[@]}"
@@ -71,16 +68,6 @@ KDE_SUPPORT=(
 systemctl enable --force plasmalogin.service
 systemctl enable power-profiles-daemon.service
 systemctl set-default graphical.target
-
-###############################################
-# Flatpak
-###############################################
-if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
-    DESKTOP_CHOICE=1 bash "$GIT_DIR/flatpak.sh" \
-        "$TARGET_USER" "$INSTALL_OFFICE"
-fi
-
-###############################################
 # KDE user session setup
 ###############################################
 USER_SCRIPT="$GIT_DIR/user_customization.sh"

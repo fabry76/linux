@@ -158,6 +158,7 @@ fi
     inetutils \
     net-tools \
     plocate \
+    udisks2 \
     appstream
 
 BASHRC="$TARGET_HOME/.bashrc"
@@ -294,11 +295,13 @@ fi
 ###############################################
 # Office suite
 ###############################################
+if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
+    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
+fi
+
 case "$INSTALL_OFFICE" in
     1)
-        if [[ "$DESKTOP_CHOICE" != "1" ]]; then
-            DESKTOP_CHOICE=1 bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
-        fi
+        echo "ONLYOFFICE Flatpak installation completed."
         ;;
     2)
         echo "Nextcloud Office is not available through Arch repositories; skipping."
@@ -316,8 +319,7 @@ if [[ "$INSTALL_VSCODE" =~ ^[Yy]$ ]]; then
 fi
 
 if [[ "$DESKTOP_CHOICE" == "1" ]]; then
-    bash "$SCRIPT_DIR/kde.sh" \
-        "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
+    bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER"
 else
     echo "No desktop selected; skipping KDE installation."
 fi

@@ -117,13 +117,13 @@ case "$DESKTOP_CHOICE" in
     1)
         echo
         echo "Installing KDE Plasma..."
-        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
+        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER"
         ;;
 
     2)
         echo
         echo "Installing GNOME..."
-        bash "$SCRIPT_DIR/gnome.sh" "$TARGET_USER" "$INSTALL_FLATPAK" "$INSTALL_OFFICE"
+        bash "$SCRIPT_DIR/gnome.sh" "$TARGET_USER"
         ;;
 esac
 
@@ -231,9 +231,14 @@ done
 ###############################################
 # Office
 ###############################################
+if [[ "$INSTALL_OFFICE" == "1" ]] &&
+   ! snap list onlyoffice-desktopeditors >/dev/null 2>&1; then
+    snap install onlyoffice-desktopeditors
+fi
+
 case "$INSTALL_OFFICE" in
     1)
-        echo "ONLYOFFICE installation delegated to the desktop setup."
+        echo "ONLYOFFICE Snap installation completed."
         ;;
     2)
     bash "$GIT_DIR/nextcloud.sh"
