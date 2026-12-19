@@ -27,41 +27,6 @@ export DISTRO
 source "$GIT_DIR/questions.sh"
 run_installer_questions "${2:-}" "${3:-}"
 
-install_fonts() {
-    local label="$1"
-    local src="$2"
-    local dst="$3"
-    local changed=false
-    local fonts font dest
-
-    install -d -m 755 "$dst"
-
-    shopt -s nocaseglob
-    fonts=("$src"/*.ttf)
-    shopt -u nocaseglob
-
-    if [[ ! -e "${fonts[0]}" ]]; then
-        echo "WARNING: No $label TTF fonts found in $src"
-        return 0
-    fi
-
-    for font in "${fonts[@]}"; do
-        dest="$dst/$(basename "$font")"
-
-        if [[ ! -f "$dest" ]] || ! cmp -s "$font" "$dest"; then
-            install -m 644 "$font" "$dest"
-            changed=true
-        fi
-    done
-
-    if [[ "$changed" == true ]]; then
-        echo "Updating $label font cache..."
-        fc-cache -f "$dst"
-    else
-        echo "$label fonts already up to date."
-    fi
-}
-
 PACMAN=(pacman -S --needed --noconfirm)
 
 localectl set-keymap it
@@ -189,26 +154,6 @@ if grep -qs 0x8086 /sys/class/drm/card*/device/vendor 2>/dev/null; then
 fi
 
 ###############################################
-# Fonts and icons
-###############################################
-"${PACMAN[@]}" \
-    noto-fonts \
-    noto-fonts-cjk \
-    noto-fonts-emoji \
-    ttf-ubuntu-font-family \
-    ttf-opensans \
-    ttf-carlito \
-    ttf-caladea \
-    ttf-liberation \
-    ttf-inconsolata \
-    ttf-dejavu \
-    adobe-source-code-pro-fonts \
-    adobe-source-sans-fonts \
-    adobe-source-serif-fonts \
-    ttf-jetbrains-mono-nerd \
-    papirus-icon-theme
-
-###############################################
 # Networking and mDNS
 ###############################################
 "${PACMAN[@]}" nss-mdns avahi
@@ -281,10 +226,66 @@ if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
     bash "$GIT_DIR/fastgate.sh" "$TARGET_USER"
     runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" \
         git config --global user.email "$GIT_USER_EMAIL"
-    install_fonts "Ubuntu" "$TARGET_HOME/Fastgate/Varie/fonts/ubuntu" \
-        "/usr/local/share/fonts/ubuntu"
-    install_fonts "MS Core" "$TARGET_HOME/Fastgate/Varie/fonts/ms-fonts" \
-        "/usr/local/share/fonts/ms-fonts"
+fi
+
+###############################################
+# Fonts and icons
+###############################################
+install_fonts() {
+    local label="$1"
+    local src="$2"
+    local dst="$3"
+    local changed=false
+    local fonts font dest
+
+    install -d -m 755 "$dst"
+
+    shopt -s nocaseglob
+    fonts=("$src"/*.ttf)
+    shopt -u nocaseglob
+
+    if [[ ! -e "${fonts[0]}" ]]; then
+        echo "WARNING: No $label TTF fonts found in $src"
+        return 0
+    fi
+
+    for font in "${fonts[@]}"; do
+        dest="$dst/$(basename "$font")"
+
+        if [[ ! -f "$dest" ]] || ! cmp -s "$font" "$dest"; then
+            install -m 644 "$font" "$dest"
+            changed=true
+        fi
+    done
+
+    if [[ "$changed" == true ]]; then
+        echo "Updating $label font cache..."
+        fc-cache -f "$dst"
+    else
+        echo "$label fonts already up to date."
+    fi
+}
+
+"${PACMAN[@]}" \
+    noto-fonts \
+    noto-fonts-cjk \
+    noto-fonts-emoji \
+    ttf-ubuntu-font-family \
+    ttf-opensans \
+    ttf-carlito \
+    ttf-caladea \
+    ttf-liberation \
+    ttf-inconsolata \
+    ttf-dejavu \
+    adobe-source-code-pro-fonts \
+    adobe-source-sans-fonts \
+    adobe-source-serif-fonts \
+    ttf-jetbrains-mono-nerd \
+    papirus-icon-theme
+
+if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
+    install_fonts "Ubuntu"   "$TARGET_HOME/Fastgate/Varie/fonts/ubuntu"   "/usr/local/share/fonts/ubuntu"
+    install_fonts "MS Core"  "$TARGET_HOME/Fastgate/Varie/fonts/ms-fonts" "/usr/local/share/fonts/ms-fonts"
 fi
 
 ###############################################
