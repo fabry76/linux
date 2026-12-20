@@ -415,7 +415,7 @@ systemctl enable firewalld
 ###############################################
 # Set the root Btrfs filesystem label to "fedora"
 ###############################################
-sudo btrfs filesystem label / fedora
+btrfs filesystem label / fedora
 
 ###############################################
 # User session script
