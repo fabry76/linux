@@ -413,6 +413,11 @@ firewall-offline-cmd --set-default-zone=drop || true
 systemctl enable firewalld
 
 ###############################################
+# Set the root Btrfs filesystem label to "fedora"
+###############################################
+sudo btrfs filesystem label / fedora
+
+###############################################
 # User session script
 ###############################################
 USER_SCRIPT="$GIT_DIR/user_customization.sh"
