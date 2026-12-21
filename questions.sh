@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 ###############################################
 # questions.sh
@@ -21,32 +20,18 @@
 ###############################################
 
 ask_desktop() {
-    if [[ "${DISTRO:-}" == "arch" ]]; then
-        while :; do
-            echo "Which desktop environment would you like to install?"
-            echo "0) None"
-            echo "1) KDE"
-            echo
-            echo "Please enter 0 for none or 1 for KDE."
-            echo
-            read -rp "Selection: " DESKTOP_CHOICE
+    while :; do
+        echo "Which desktop environment would you like to install?"
+        echo "0) None"
+        echo "1) KDE"
+        echo "2) GNOME"
+        echo
+        echo "Please enter 0 for none, 1 for KDE, or 2 for GNOME."
+        echo
+        read -rp "Selection: " DESKTOP_CHOICE
 
-            [[ "$DESKTOP_CHOICE" =~ ^[01]$ ]] && break
-        done
-    else
-        while :; do
-            echo "Which desktop environment would you like to install?"
-            echo "0) None"
-            echo "1) KDE"
-            echo "2) GNOME"
-            echo
-            echo "Please enter 0 for none, 1 for KDE, or 2 for GNOME."
-            echo
-            read -rp "Selection: " DESKTOP_CHOICE
-
-            [[ "$DESKTOP_CHOICE" =~ ^[012]$ ]] && break
-        done
-    fi
+        [[ "$DESKTOP_CHOICE" =~ ^[012]$ ]] && break
+    done
     echo
 }
 
@@ -269,115 +254,167 @@ ask_hostname() {
 }
 
 ###############################################
-# Orchestrator
+# Orchestrator: Arch
+#
+# Fully interactive. Exports everything for the child scripts.
 ###############################################
 
-run_installer_questions() {
-    local arch_flatpak_arg="${1:-}"
-    local arch_office_arg="${2:-}"
-    local is_arch=false
+run_questions_arch() {
+    # Desktop
+    ask_desktop
 
-    # Initialize distro-specific variables
-    NEW_HOSTNAME=""
-    if [[ "${DISTRO:-}" == "arch" ]]; then
-        is_arch=true
-        GIT_USER_EMAIL="${GIT_USER_EMAIL:-}"
-        DISTROBOX="${DISTROBOX:-}"
-        INSTALL_FLATPAK="${INSTALL_FLATPAK:-$arch_flatpak_arg}"
-        INSTALL_OFFICE="${INSTALL_OFFICE:-$arch_office_arg}"
-    else
-        DISTROBOX="n"
-        GIT_USER_EMAIL=""
-    fi
+    # Browsers
+    ask_browsers
 
-    # Hostname: Fedora only
-    if [[ "$DISTRO" == "fedora" ]]; then
-        ask_hostname
-    fi
+    # Flatpak (never asked, always yes)
+    INSTALL_FLATPAK="y"
 
-    # Ubuntu's GNOME desktop is already installed by this package.
-    if [[ "$DISTRO" == "ubuntu" ]] &&
-       dpkg-query -W -f='${db:Status-Status}' ubuntu-desktop-minimal 2>/dev/null |
-           grep -qx "installed"; then
-        DESKTOP_CHOICE="2"
-        echo "Ubuntu GNOME is already installed; skipping desktop selection."
-    elif [[ "$is_arch" == true && -n "${DESKTOP_CHOICE:-}" ]]; then
-        [[ "$DESKTOP_CHOICE" =~ ^[01]$ ]] ||
-            { echo "ERROR: Invalid desktop choice: $DESKTOP_CHOICE" >&2; exit 1; }
-    else
-        ask_desktop
-    fi
+    # Office suite
+    ask_office
 
-    if [[ "$DISTRO" == "ubuntu" ]]; then
-        BROWSERS=("1" "3")
-    elif [[ "$is_arch" == true && -n "${BROWSER_SELECTION:-}" ]]; then
-        parse_browser_selection "$BROWSER_SELECTION" ||
-            { echo "ERROR: Invalid browser selection: $BROWSER_SELECTION" >&2; exit 1; }
-    else
-        ask_browsers
-    fi
+    # Distrobox
+    ask_distrobox
 
-    # Ubuntu uses Snap applications instead of Flatpak.
-    if [[ "$DISTRO" == "ubuntu" ]]; then
-        INSTALL_FLATPAK="n"
-    elif [[ "$is_arch" == true ]]; then
-        INSTALL_FLATPAK="${INSTALL_FLATPAK:-y}"
-    else
-        INSTALL_FLATPAK="y"
-    fi
-    [[ "$INSTALL_FLATPAK" =~ ^[YyNn]$ ]] ||
-        { echo "ERROR: Invalid Flatpak choice: $INSTALL_FLATPAK" >&2; exit 1; }
+    # Vscode (not offered on Arch, so it must be set here)
+    INSTALL_VSCODE="n"
 
-    if [[ "$is_arch" == true && -n "${INSTALL_OFFICE:-}" ]]; then
-        [[ "$INSTALL_OFFICE" =~ ^[123]$ ]] ||
-            { echo "ERROR: Invalid office suite choice: $INSTALL_OFFICE" >&2; exit 1; }
-    else
-        ask_office
-    fi
+    # Fastgate
+    ask_fastgate
 
-    if [[ "$is_arch" == true ]]; then
-        if [[ -z "$DISTROBOX" ]]; then
-            ask_distrobox
-        else
-            [[ "$DISTROBOX" =~ ^[YyNn]$ ]] ||
-                { echo "ERROR: Invalid Distrobox choice: $DISTROBOX" >&2; exit 1; }
-            DISTROBOX="${DISTROBOX,,}"
-        fi
-    elif [[ "$DISTRO" != "ubuntu" ]]; then
-        ask_distrobox
-    fi
+    # Hardening
+    ask_hardening
+
+    # Arch exports everything for the child scripts
+    export DESKTOP_CHOICE BROWSERS INSTALL_FLATPAK INSTALL_OFFICE DISTROBOX
+    export INSTALL_VSCODE RUN_FASTGATE RUN_HARDENING GIT_USER_EMAIL
+}
+
+###############################################
+# Orchestrator: Fedora
+#
+# Fully interactive. Asks for the hostname first.
+###############################################
+
+run_questions_fedora() {
+    # Hostname (Fedora only)
+    ask_hostname
+
+    # Desktop
+    ask_desktop
+
+    # Browsers
+    ask_browsers
+
+    # Flatpak (never asked, always yes)
+    INSTALL_FLATPAK="y"
+
+    # Office suite
+    ask_office
+
+    # Distrobox
+    ask_distrobox
+
+    # Visual Studio Code (skipped when Distrobox is used)
     if [[ "$DISTROBOX" == "y" ]]; then
-        if [[ "$is_arch" == true ]]; then
-            INSTALL_VSCODE="n"
-        else
-            INSTALL_VSCODE="N"
-        fi
-    elif [[ "$is_arch" == true && -n "${INSTALL_VSCODE:-}" ]]; then
-        [[ "$INSTALL_VSCODE" =~ ^[YyNn]$ ]] ||
-            { echo "ERROR: Invalid Visual Studio Code choice: $INSTALL_VSCODE" >&2; exit 1; }
+        INSTALL_VSCODE="N"
     else
         ask_vscode
     fi
 
-    if [[ "$is_arch" == true && -n "${RUN_FASTGATE:-}" ]]; then
-        [[ "$RUN_FASTGATE" =~ ^[YyNn]$ ]] ||
-            { echo "ERROR: Invalid Fastgate choice: $RUN_FASTGATE" >&2; exit 1; }
-        if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
-            ask_fastgate_credentials
-        fi
+    # Fastgate
+    ask_fastgate
+
+    # Hardening
+    ask_hardening
+}
+
+###############################################
+# Orchestrator: Debian
+#
+# Fully interactive. No Distrobox.
+###############################################
+
+run_questions_debian() {
+    # Desktop
+    ask_desktop
+
+    # Browsers
+    ask_browsers
+
+    # Flatpak (never asked, always yes)
+    INSTALL_FLATPAK="y"
+
+    # Office suite
+    ask_office
+
+    # Distrobox (not offered on Debian, so it must be set here)
+    DISTROBOX="n"
+
+    # Visual Studio Code
+    ask_vscode
+
+    # Fastgate
+    ask_fastgate
+
+    # Hardening
+    ask_hardening
+}
+
+###############################################
+# Orchestrator: Ubuntu
+#
+# Uses Snap instead of Flatpak, fixed browsers, no Distrobox.
+###############################################
+
+run_questions_ubuntu() {
+    # Desktop: GNOME is already there if ubuntu-desktop-minimal is installed
+    if dpkg-query -W -f='${db:Status-Status}' ubuntu-desktop-minimal 2>/dev/null |
+           grep -qx "installed"; then
+        DESKTOP_CHOICE="2"
+        echo "Ubuntu GNOME is already installed; skipping desktop selection."
     else
-        ask_fastgate
+        ask_desktop
     fi
 
-    if [[ "$is_arch" == true && -n "${RUN_HARDENING:-}" ]]; then
-        [[ "$RUN_HARDENING" =~ ^[YyNn]$ ]] ||
-            { echo "ERROR: Invalid hardening choice: $RUN_HARDENING" >&2; exit 1; }
-    else
-        ask_hardening
-    fi
+    # Browsers (fixed: Brave + Firefox)
+    BROWSERS=("1" "3")
 
-    if [[ "$is_arch" == true ]]; then
-        export DESKTOP_CHOICE BROWSERS INSTALL_FLATPAK INSTALL_OFFICE DISTROBOX
-        export INSTALL_VSCODE RUN_FASTGATE RUN_HARDENING GIT_USER_EMAIL
-    fi
+    # Flatpak (disabled, Snap is used instead)
+    INSTALL_FLATPAK="n"
+
+    # Office suite
+    ask_office
+
+    # Distrobox (not offered on Ubuntu, so it must be set here)
+    DISTROBOX="n"
+
+    # Visual Studio Code
+    ask_vscode
+
+    # Fastgate
+    ask_fastgate
+
+    # Hardening
+    ask_hardening
+}
+
+###############################################
+# Orchestrator: dispatcher
+###############################################
+
+run_installer_questions() {
+    # Common defaults, reset so nothing is inherited from the environment
+    NEW_HOSTNAME=""
+    GIT_USER_EMAIL=""
+
+    case "${DISTRO:-}" in
+        arch)   run_questions_arch ;;
+        fedora) run_questions_fedora ;;
+        debian) run_questions_debian ;;
+        ubuntu) run_questions_ubuntu ;;
+        *)
+            echo "ERROR: Unsupported distro: ${DISTRO:-<unset>}" >&2
+            exit 1
+            ;;
+    esac
 }
