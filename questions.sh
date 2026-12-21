@@ -283,10 +283,6 @@ run_questions_arch() {
 
     # Hardening
     ask_hardening
-
-    # Arch exports everything for the child scripts
-    export DESKTOP_CHOICE BROWSERS INSTALL_FLATPAK INSTALL_OFFICE DISTROBOX
-    export INSTALL_VSCODE RUN_FASTGATE RUN_HARDENING GIT_USER_EMAIL
 }
 
 ###############################################

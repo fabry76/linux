@@ -26,6 +26,7 @@ export DISTRO
 
 source "$GIT_DIR/questions.sh"
 run_installer_questions
+export DESKTOP_CHOICE
 
 PACMAN=(pacman -S --needed --noconfirm)
 
