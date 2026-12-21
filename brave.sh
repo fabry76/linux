@@ -13,6 +13,8 @@ fi
 
 . /etc/os-release
 
+SKIP_INSTALL=false
+
 case " ${ID:-} ${ID_LIKE:-} " in
     *" debian "*|*" ubuntu "*)
         PACKAGE_MANAGER="apt"
@@ -97,17 +99,12 @@ EOF
         fi
         ;;
     pacman)
-        if command -v flatpak >/dev/null 2>&1; then
-            flatpak install -y --noninteractive --system flathub com.brave.Browser
-        elif command -v yay >/dev/null 2>&1; then
-            yay -S --needed --noconfirm brave-bin
-        elif command -v paru >/dev/null 2>&1; then
-            paru -S --needed --noconfirm brave-bin
-        else
-            echo "ERROR: Brave is not available from official Arch repositories; install Flatpak, yay, or paru." >&2
-            exit 1
-        fi
+        SKIP_INSTALL=true
+        echo "Brave is not available through Arch repositories."
+        echo "Skipping Brave installation on Arch."
         ;;
 esac
 
-echo "Brave installation completed using $PACKAGE_MANAGER."
+if [[ "$SKIP_INSTALL" == false ]]; then
+    echo "Brave installation completed using $PACKAGE_MANAGER."
+fi

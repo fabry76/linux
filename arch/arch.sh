@@ -65,7 +65,8 @@ case "$INSTALL_OFFICE" in
         echo "ONLYOFFICE Flatpak installation completed."
         ;;
     2)
-        echo "Nextcloud Office is not available through Arch repositories; skipping."
+        echo "Nextcloud Office is not available through Arch repositories."
+        echo "Skipping Nextcloud Office installation on Arch."
         ;;
     3)
         echo "Skipping office suite installation."

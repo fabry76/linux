@@ -24,6 +24,8 @@ write_if_changed() {
     printf "%s" "$content" > "$file"
 }
 
+INSTALL_SKIPPED=false
+
 case " ${ID:-} ${ID_LIKE:-} " in
     *" debian "*|*" ubuntu "*)
         PACKAGE_MANAGER="apt"
@@ -92,17 +94,12 @@ EOF
         fi
         ;;
     pacman)
-        if command -v yay >/dev/null 2>&1; then
-            yay -S --needed --noconfirm google-chrome
-        elif command -v paru >/dev/null 2>&1; then
-            paru -S --needed --noconfirm google-chrome
-        elif command -v flatpak >/dev/null 2>&1; then
-            flatpak install -y --noninteractive --system flathub com.google.Chrome
-        else
-            echo "ERROR: Chrome is not available from official Arch repositories; install yay, paru, or Flatpak." >&2
-            exit 1
-        fi
+        echo "Google Chrome is not available through Arch repositories."
+        echo "Skipping Google Chrome installation on Arch."
+        INSTALL_SKIPPED=true
         ;;
 esac
 
-echo "Chrome installation completed using $PACKAGE_MANAGER."
+if [[ "$INSTALL_SKIPPED" == false ]]; then
+    echo "Chrome installation completed using $PACKAGE_MANAGER."
+fi
