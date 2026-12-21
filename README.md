@@ -17,3 +17,7 @@ change system settings and data. Back up important files first.
 Before running commands that partition, format, or otherwise modify storage,
 confirm that the target disk or device is the one you intend; choosing the
 wrong one can erase data.
+
+## License
+
+Released under the MIT License. See [LICENSE](LICENSE).
