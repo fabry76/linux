@@ -25,7 +25,7 @@ DISTRO=arch
 export DISTRO
 
 source "$GIT_DIR/questions.sh"
-run_installer_questions "${2:-}" "${3:-}"
+run_installer_questions
 
 PACMAN=(pacman -S --needed --noconfirm)
 
@@ -214,7 +214,7 @@ SuspendState=freeze
 EOF
 
 ###############################################
-# Plymouth thee
+# Plymouth theme
 ###############################################
 plymouth-set-default-theme -R spinner
 
@@ -308,18 +308,24 @@ case "$INSTALL_OFFICE" in
 esac
 
 ###############################################
-# Visual Studio Code
+# Desktop environment
 ###############################################
-if [[ "$INSTALL_VSCODE" =~ ^[Yy]$ ]]; then
-    bash "$GIT_DIR/vscode.sh"
-fi
+case "$DESKTOP_CHOICE" in
+    1)
+        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER"
+        ;;
+    2)
+        # TODO: replace with gnome.sh once it exists
+        echo "GNOME is not available on Arch yet; skipping desktop installation."
+        ;;
+    *)
+        echo "No desktop selected; skipping desktop installation."
+        ;;
+esac
 
-if [[ "$DESKTOP_CHOICE" == "1" ]]; then
-    bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER"
-else
-    echo "No desktop selected; skipping KDE installation."
-fi
-
+###############################################
+# System hardening
+###############################################
 if [[ "$RUN_HARDENING" =~ ^[Yy]$ ]]; then
     bash "$SCRIPT_DIR/hard_arch.sh"
 else
@@ -339,8 +345,8 @@ if [[ -f "$USER_SCRIPT" ]]; then
         HOME="$TARGET_HOME" \
         DESKTOP_CHOICE="$DESKTOP_CHOICE" \
         DISTRO=arch \
-        DISTROBOX="${DISTROBOX:-n}" \
-        RUN_FASTGATE="${RUN_FASTGATE:-n}" \
-        GIT_USER_EMAIL="${GIT_USER_EMAIL:-}" \
+        DISTROBOX="$DISTROBOX" \
+        RUN_FASTGATE="$RUN_FASTGATE" \
+        GIT_USER_EMAIL="$GIT_USER_EMAIL" \
         bash "$USER_SCRIPT"
 fi
