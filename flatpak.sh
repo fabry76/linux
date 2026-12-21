@@ -97,6 +97,11 @@ case "$PACKAGE_MANAGER:$DESKTOP_ENV" in
         )
         ;;
 
+    pacman:gnome)
+        NATIVE_PACKAGES=(flatpak)
+        echo "Arch GNOME is unavailable; installing Flatpak without GNOME integration."
+        ;;
+
     dnf:gnome)
         NATIVE_PACKAGES=(
             flatpak
