@@ -122,7 +122,7 @@ Open it as `luks` (interactive, asks for the passphrase):
 cryptsetup open /dev/nvme0n1p2 luks
 ```
 
-> **Optional TRIM:** to enable TRIM through LUKS, open with `cryptsetup open --allow-discards /dev/nvme0n1p2 luks` and add `,discard` to `rd.luks.options` in step 8.3. This slightly reduces privacy.
+> **Optional TRIM:** TRIM is off by default, so `fstrim.timer` is not enabled in step 6. To enable TRIM through LUKS, open with `cryptsetup open --allow-discards /dev/nvme0n1p2 luks`, add `,discard` to `rd.luks.options` in step 8.2, and run `systemctl enable fstrim.timer` in step 6. This slightly reduces privacy.
 
 ### 3.2 LVM
 
@@ -238,7 +238,7 @@ END
 Enable the services (`systemd-timesyncd` keeps the clock in sync):
 
 ```bash
-systemctl enable NetworkManager sshd apparmor fstrim.timer systemd-timesyncd
+systemctl enable NetworkManager sshd apparmor systemd-timesyncd
 ```
 
 Configure zram (half of the RAM, capped at 8 GiB, so 8 GiB with 32 GB of RAM):

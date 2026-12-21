@@ -38,6 +38,41 @@ pacman -Syyu --noconfirm
 bash "$GIT_DIR/update.sh"
 
 ###############################################
+# Desktop environment
+###############################################
+case "$DESKTOP_CHOICE" in
+    1)
+        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER"
+        ;;
+    2)
+        # TODO: replace with gnome.sh once it exists
+        echo "GNOME is not available on Arch yet; skipping desktop installation."
+        ;;
+    *)
+        echo "No desktop selected; skipping desktop installation."
+        ;;
+esac
+
+###############################################
+# Office suite
+###############################################
+if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
+    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
+fi
+
+case "$INSTALL_OFFICE" in
+    1)
+        echo "ONLYOFFICE Flatpak installation completed."
+        ;;
+    2)
+        echo "Nextcloud Office is not available through Arch repositories; skipping."
+        ;;
+    3)
+        echo "Skipping office suite installation."
+        ;;
+esac
+
+###############################################
 # Desktop services
 ###############################################
 DESKTOP_SERVICES=(
@@ -287,41 +322,6 @@ if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
     install_fonts "Ubuntu"   "$TARGET_HOME/Fastgate/Varie/fonts/ubuntu"   "/usr/local/share/fonts/ubuntu"
     install_fonts "MS Core"  "$TARGET_HOME/Fastgate/Varie/fonts/ms-fonts" "/usr/local/share/fonts/ms-fonts"
 fi
-
-###############################################
-# Office suite
-###############################################
-if [[ "$INSTALL_FLATPAK" =~ ^[Yy]$ ]] || [[ "$INSTALL_OFFICE" == "1" ]]; then
-    bash "$GIT_DIR/flatpak.sh" "$TARGET_USER" "$INSTALL_OFFICE"
-fi
-
-case "$INSTALL_OFFICE" in
-    1)
-        echo "ONLYOFFICE Flatpak installation completed."
-        ;;
-    2)
-        echo "Nextcloud Office is not available through Arch repositories; skipping."
-        ;;
-    3)
-        echo "Skipping office suite installation."
-        ;;
-esac
-
-###############################################
-# Desktop environment
-###############################################
-case "$DESKTOP_CHOICE" in
-    1)
-        bash "$SCRIPT_DIR/kde.sh" "$TARGET_USER"
-        ;;
-    2)
-        # TODO: replace with gnome.sh once it exists
-        echo "GNOME is not available on Arch yet; skipping desktop installation."
-        ;;
-    *)
-        echo "No desktop selected; skipping desktop installation."
-        ;;
-esac
 
 ###############################################
 # System hardening
