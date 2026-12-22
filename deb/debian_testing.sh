@@ -413,6 +413,7 @@ if [ -f "$USER_SCRIPT" ]; then
         DESKTOP_CHOICE="$DESKTOP_CHOICE" \
         DISTRO="$DISTRO" \
         DISTROBOX="$DISTROBOX" \
+        INSTALL_FLATPAK="$INSTALL_FLATPAK" \
         RUN_FASTGATE="$RUN_FASTGATE" \
         GIT_USER_EMAIL="$GIT_USER_EMAIL" \
         bash "$USER_SCRIPT"
