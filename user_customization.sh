@@ -76,51 +76,6 @@ mkdir -p \
 	"$HOME/.config/pipewire/pipewire.conf.d"
 
 ###############################################
-# ONLYOFFICE Snap launcher
-###############################################
-if command -v snap >/dev/null 2>&1 && \
-   snap list onlyoffice-desktopeditors >/dev/null 2>&1; then
-
-	echo "ONLYOFFICE Snap detected."
-
-	SNAP_DESKTOP_DIR="/var/lib/snapd/desktop/applications"
-
-	ONLYOFFICE_DESKTOP="$(find "$SNAP_DESKTOP_DIR" \
-		-maxdepth 1 \
-		-type f \
-		-iname '*onlyoffice*.desktop' \
-		-print -quit 2>/dev/null || true)"
-
-	if [ -n "$ONLYOFFICE_DESKTOP" ]; then
-
-		ONLYOFFICE_CUSTOM="$HOME/.local/share/applications/$(basename "$ONLYOFFICE_DESKTOP")"
-
-		TEMP_DESKTOP="$(mktemp)"
-
-		awk '
-			/^Exec=/ {
-				print "Exec=snap run onlyoffice-desktopeditors --native-file-dialog --xdg-desktop-portal=default %U"
-				next
-			}
-			{ print }
-		' "$ONLYOFFICE_DESKTOP" > "$TEMP_DESKTOP"
-
-		install_if_changed \
-			"$TEMP_DESKTOP" \
-			"$ONLYOFFICE_CUSTOM"
-
-		rm -f "$TEMP_DESKTOP"
-
-		echo "ONLYOFFICE custom launcher installed."
-
-		if command -v update-desktop-database >/dev/null 2>&1; then
-			update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
-		fi
-
-	fi
-fi
-
-###############################################
 # Wallpaper
 ###############################################
 if [[ "$RUN_FASTGATE" =~ ^[Yy]$ || "${DISTRO:-}" == "arch" ]] &&
@@ -150,13 +105,18 @@ fi
 ###############################################
 # Starship
 ###############################################
-grep -qF 'eval "$(starship init bash)"' "$HOME/.bashrc" || \
-	echo 'eval "$(starship init bash)"' >> "$HOME/.bashrc"
+if command -v starship >/dev/null 2>&1; then
+	grep -qF 'eval "$(starship init bash)"' "$HOME/.bashrc" || \
+		echo 'eval "$(starship init bash)"' >> "$HOME/.bashrc"
 
-[ -f "$HOME/Git/linux/etc/starship.toml" ] && \
-install_if_changed \
-	"$HOME/Git/linux/etc/starship.toml" \
-	"$HOME/.config/starship.toml"
+	if [ -f "$HOME/Git/linux/etc/starship.toml" ]; then
+		install_if_changed \
+			"$HOME/Git/linux/etc/starship.toml" \
+			"$HOME/.config/starship.toml"
+	fi
+else
+	echo "Starship is not installed; skipping configuration."
+fi
 
 ###############################################
 # PipeWire
