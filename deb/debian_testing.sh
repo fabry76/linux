@@ -408,5 +408,14 @@ USER_SCRIPT="$GIT_DIR/user_customization.sh"
 if [ -f "$USER_SCRIPT" ]; then
     echo "Running user session script: $USER_SCRIPT"
 
-    runuser -u "$TARGET_USER" -- env DESKTOP_CHOICE="$DESKTOP_CHOICE" DISTRO="$DISTRO" DISTROBOX="$DISTROBOX" RUN_FASTGATE="$RUN_FASTGATE" GIT_USER_EMAIL="$GIT_USER_EMAIL" bash "$USER_SCRIPT"
+    runuser -u "$TARGET_USER" -- env \
+        HOME="$TARGET_HOME" \
+        XDG_CONFIG_HOME="$TARGET_HOME/.config" \
+        XDG_DATA_HOME="$TARGET_HOME/.local/share" \
+        DESKTOP_CHOICE="$DESKTOP_CHOICE" \
+        DISTRO="$DISTRO" \
+        DISTROBOX="$DISTROBOX" \
+        RUN_FASTGATE="$RUN_FASTGATE" \
+        GIT_USER_EMAIL="$GIT_USER_EMAIL" \
+        bash "$USER_SCRIPT"
 fi

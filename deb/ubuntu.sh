@@ -385,6 +385,9 @@ if [ -f "$USER_SCRIPT" ]; then
     echo "Running user session script: $USER_SCRIPT"
 
     runuser -u "$TARGET_USER" -- env \
+        HOME="$TARGET_HOME" \
+        XDG_CONFIG_HOME="$TARGET_HOME/.config" \
+        XDG_DATA_HOME="$TARGET_HOME/.local/share" \
         DESKTOP_CHOICE="$DESKTOP_CHOICE" \
         DISTRO="$DISTRO" \
         RUN_FASTGATE="$RUN_FASTGATE" \
