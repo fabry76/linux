@@ -179,6 +179,19 @@ install_if_changed \
 	"$HOME/.config/pipewire/pipewire.conf.d/speaker-equalizer.conf"
 
 ###############################################
+# MPV
+###############################################
+if command -v mpv >/dev/null 2>&1; then
+	MPV_CONFIG_SRC="$HOME/Git/linux/etc/mpv/mpv.conf"
+	if [ -f "$MPV_CONFIG_SRC" ]; then
+		install_if_changed "$MPV_CONFIG_SRC" "$HOME/.config/mpv/mpv.conf"
+		echo "MPV configuration installed."
+	else
+		echo "MPV configuration not found: $MPV_CONFIG_SRC" >&2
+	fi
+fi
+
+###############################################
 # Git setup
 ###############################################
 SSH_TEST_REQUIRED=false
