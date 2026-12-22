@@ -71,21 +71,9 @@ if [[ "$RUN_FASTGATE" =~ ^[Yy]$ ]]; then
     ln -sfn "$HOME/Fastgate/Media/" "$HOME/Videos"
 fi
 
-DESKTOP_DIR="$(xdg-user-dir DESKTOP)"
-
 mkdir -p \
 	"$HOME/.config" \
 	"$HOME/.config/pipewire/pipewire.conf.d"
-
-###############################################
-# .desktop files
-###############################################
-for desktop_file in "$HOME/Git/linux/etc/dot_desktop/"*; do
-	[ -f "$desktop_file" ] || continue
-	install_if_changed \
-		"$desktop_file" \
-		"$HOME/.local/share/applications/$(basename "$desktop_file")"
-done
 
 ###############################################
 # ONLYOFFICE Snap launcher
@@ -182,7 +170,7 @@ install_if_changed \
 # MPV
 ###############################################
 if command -v mpv >/dev/null 2>&1; then
-	MPV_CONFIG_SRC="$HOME/Git/linux/etc/mpv/mpv.conf"
+	MPV_CONFIG_SRC="$HOME/Git/linux/etc/mpv.conf"
 	if [ -f "$MPV_CONFIG_SRC" ]; then
 		install_if_changed "$MPV_CONFIG_SRC" "$HOME/.config/mpv/mpv.conf"
 		echo "MPV configuration installed."

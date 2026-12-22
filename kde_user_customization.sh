@@ -43,6 +43,14 @@ while IFS= read -r -d '' src; do
 	install_if_changed "$src" "$HOME/${src#"$config_root"/}"
 done < <(find "$config_root/.config" "$config_root/.local" -type f -print0 2>/dev/null)
 
+# Application launchers
+for desktop_file in "$config_root/dot_desktop/"*; do
+	[ -f "$desktop_file" ] || continue
+	install_if_changed \
+		"$desktop_file" \
+		"$HOME/.local/share/applications/$(basename "$desktop_file")"
+done
+
 # Desktop icon
 if [ -f "$config_root/computer.desktop" ]; then
 	install_if_changed \
