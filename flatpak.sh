@@ -190,12 +190,15 @@ run_as_user flatpak override \
     --user \
     "$BROWSER_APP" \
     --nofilesystem=host \
-    --filesystem=xdg-download \
     --nodevice=all \
     --nosocket=x11 \
     --nosocket=pcsc \
     --nosocket=cups \
-    --nosocket=fallback-x11
+    --nosocket=fallback-x11 \
+    --unshare=ipc \
+    --nofilesystem=xdg-download \
+    --no-talk-name=org.freedesktop.FileManager1 \
+    --no-talk-name='org.gtk.vfs.*'
 
 ###############################################
 # Finished
