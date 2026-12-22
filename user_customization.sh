@@ -257,6 +257,23 @@ IdentitiesOnly yes'
 fi
 
 ###############################################
+# LibreWolf (Flatpak) overrides
+###############################################
+# Runs after Git setup so a freshly cloned repository is already available.
+# No need to launch LibreWolf first: missing folders are created.
+if [[ "${INSTALL_FLATPAK:-n}" =~ ^[Yy]$ ]]; then
+	LIBREWOLF_SRC="$HOME/Git/linux/etc/librewolf.overrides.cfg"
+	LIBREWOLF_DST="$HOME/.var/app/io.gitlab.librewolf-community/.librewolf/librewolf.overrides.cfg"
+
+	if [ -f "$LIBREWOLF_SRC" ]; then
+		install_if_changed "$LIBREWOLF_SRC" "$LIBREWOLF_DST"
+		echo "LibreWolf overrides installed."
+	else
+		echo "LibreWolf overrides not found: $LIBREWOLF_SRC"
+	fi
+fi
+
+###############################################
 # Distrobox
 ###############################################
 if [[ "${DISTROBOX:-n}" == "y" ]]; then
