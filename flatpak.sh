@@ -198,7 +198,9 @@ run_as_user flatpak override \
     --unshare=ipc \
     --nofilesystem=xdg-download \
     --no-talk-name=org.freedesktop.FileManager1 \
-    --no-talk-name='org.gtk.vfs.*'
+    --no-talk-name='org.gtk.vfs.*' \
+    --talk-name=org.freedesktop.portal.Desktop \
+    --talk-name=org.freedesktop.ScreenSaver
 
 ###############################################
 # Finished
