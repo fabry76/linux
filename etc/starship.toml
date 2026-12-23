@@ -1,5 +1,5 @@
 # Get editor completions based on the config schema
-"$schema" = 'https://starship.rs/config-schema.json'
+"$schema" = "https://starship.rs/config-schema.json"
 
 # Allow more time for Starship to scan large directories.
 scan_timeout = 30_000
@@ -8,8 +8,8 @@ scan_timeout = 30_000
 add_newline = true
 
 # Replace the '❯' symbol in the prompt with '➜'
-[character] # The name of the module we are configuring is 'character'
-success_symbol = '[➜](bold green)' # The 'success_symbol' segment is being set
+[character]
+success_symbol = '[➜](bold green)'
 error_symbol = "[✖](bold red) "
 
 [container]
@@ -28,7 +28,7 @@ symbol = ' '
 style = 'bold dimmed green'
 
 [cmd_duration]
-min_time = 10_000  # Show command duration over 10,000 milliseconds (=10 sec)
+min_time = 3_000
 format = " took [$duration]($style)"
 
 [directory]
@@ -101,3 +101,20 @@ Debian = "🐧"
 Ubuntu = "🐧"
 Fedora = "🐧"
 Arch = "🐧"
+
+# Show the exit code when a command fails
+[status]
+disabled = false
+format = '[✖ $status]($style) '
+style = 'bold red'
+
+# Show when sudo credentials are cached
+[sudo]
+disabled = false
+format = '[$symbol]($style) '
+symbol = 'sudo'
+style = 'bold red'
+
+# Show added and deleted lines in Git repositories
+[git_metrics]
+disabled = false
