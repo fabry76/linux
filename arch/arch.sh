@@ -49,8 +49,12 @@ case "$DESKTOP_CHOICE" in
         # TODO: replace with gnome.sh once it exists
         echo "GNOME is not available on Arch yet; skipping desktop installation."
         ;;
-    *)
+    0)
         echo "No desktop selected; skipping desktop installation."
+        ;;
+    *)
+        echo "ERROR: Unsupported desktop choice: $DESKTOP_CHOICE" >&2
+        exit 1
         ;;
 esac
 

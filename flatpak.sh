@@ -17,6 +17,9 @@ case "$DESKTOP_CHOICE" in
     2)
         DESKTOP_ENV="gnome"
         ;;
+    0)
+        DESKTOP_ENV="none"
+        ;;
     *)
         echo "ERROR: Unsupported desktop choice: $DESKTOP_CHOICE" >&2
         exit 1
@@ -65,6 +68,10 @@ fi
 # Native Flatpak integration packages
 ###############################################
 case "$PACKAGE_MANAGER:$DESKTOP_ENV" in
+    apt:none)
+        NATIVE_PACKAGES=(flatpak)
+        ;;
+
     apt:kde)
         NATIVE_PACKAGES=(
             flatpak
@@ -82,12 +89,20 @@ case "$PACKAGE_MANAGER:$DESKTOP_ENV" in
         )
         ;;
 
+    dnf:none)
+        NATIVE_PACKAGES=(flatpak)
+        ;;
+
     dnf:kde)
         NATIVE_PACKAGES=(
             flatpak
             plasma-discover-flatpak
             xdg-desktop-portal-kde
         )
+        ;;
+
+    pacman:none)
+        NATIVE_PACKAGES=(flatpak)
         ;;
 
     pacman:kde)
@@ -143,6 +158,10 @@ flatpak remote-add \
 BROWSER_APP="io.gitlab.librewolf-community"
 
 case "$DESKTOP_ENV" in
+    none)
+        FLATPAK_APPS=("$BROWSER_APP")
+        ;;
+
     kde)
         FLATPAK_APPS=(
             org.gtk.Gtk3theme.Breeze
