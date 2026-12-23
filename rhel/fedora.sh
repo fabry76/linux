@@ -126,6 +126,15 @@ exec > >(runuser -u "$TARGET_USER" -- tee -a "$LOG_FILE") 2>&1
 bash "$GIT_DIR/update.sh"
 
 ###############################################
+# DNF configuration & system update
+###############################################
+if ! grep -q "^max_parallel_downloads=" /etc/dnf/dnf.conf; then
+    echo "max_parallel_downloads=10" >> /etc/dnf/dnf.conf
+fi
+
+dnf upgrade -y --refresh
+
+###############################################
 # Questions
 ###############################################
 source "$GIT_DIR/questions.sh"
@@ -139,15 +148,6 @@ export DESKTOP_CHOICE
 if [[ -n "${NEW_HOSTNAME:-}" ]]; then
     hostnamectl set-hostname "$NEW_HOSTNAME"
 fi
-
-###############################################
-# DNF configuration & system update
-###############################################
-if ! grep -q "^max_parallel_downloads=" /etc/dnf/dnf.conf; then
-    echo "max_parallel_downloads=10" >> /etc/dnf/dnf.conf
-fi
-
-dnf upgrade -y --refresh
 
 ################################################
 # Repositories, plugins and mirrors

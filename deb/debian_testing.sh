@@ -92,6 +92,8 @@ exec > >(runuser -u "$TARGET_USER" -- tee -a "$LOG_FILE") 2>&1
 # System update command
 ###############################################
 bash "$GIT_DIR/update.sh"
+apt-get update
+apt-get upgrade -y
 
 ###############################################
 # Questions
