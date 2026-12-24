@@ -45,7 +45,6 @@ KDE_APPS=(
     kalk
     filelight
     mpv
-    transmission-qt
     partitionmanager
     kwalletmanager
     kdegraphics-thumbnailers

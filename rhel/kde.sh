@@ -55,7 +55,6 @@ KDE_PKGS=(
     kalk
     filelight
     mpv
-    transmission-qt
 
     # KDE various
     plasma-systemmonitor

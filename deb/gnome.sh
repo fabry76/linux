@@ -69,7 +69,6 @@ GNOME_PKGS=(
     gnome-sound-recorder
     gnome-firmware
     gufw
-    transmission
     desktop-file-utils
 )
 
@@ -87,5 +86,6 @@ if [[ "$DISTRO" == "ubuntu" ]]; then
     snap install \
         pinta \
         snap-store \
-        desktop-security-center
+        desktop-security-center \
+        transmission
 fi

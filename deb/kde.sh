@@ -69,7 +69,6 @@ KDE_PKGS=(
     kclock
     kamoso
     kalk
-    transmission-qt
     mpv
 
     # KDE various
@@ -97,7 +96,7 @@ case "$DISTRO" in
 
     ubuntu)
         KDE_PKGS+=(
-            
+            transmission-qt
             sddm-theme-breeze
 
             # Ubuntu Plasma 6.7 timezone QML dependency

@@ -42,7 +42,6 @@ GNOME_PKGS=(
     gnome-shell-extension-system-monitor
     gnome-system-monitor
     gnome-sound-recorder
-    transmission
 )
 
 dnf install -y "${GNOME_PKGS[@]}"

@@ -8,7 +8,7 @@ export DEBIAN_FRONTEND=noninteractive
 ###############################################
 TARGET_USER="${1:?Missing TARGET_USER (first argument)}"
 INSTALL_OFFICE="${2:-3}"
-DESKTOP_CHOICE="${DESKTOP_CHOICE:?DESKTOP_CHOICE is not defined}"
+DESKTOP_CHOICE="${DESKTOP_CHOICE:-0}"
 
 case "$DESKTOP_CHOICE" in
     1)
@@ -157,15 +157,22 @@ flatpak remote-add \
 ###############################################
 BROWSER_APP="io.gitlab.librewolf-community"
 
+if [[ "$DESKTOP_ENV" == "kde" ]]; then
+    Torrent_App="com.transmissionbt.Transmission-qt"
+else
+    Torrent_App="com.transmissionbt.Transmission"
+fi
+
 case "$DESKTOP_ENV" in
     none)
-        FLATPAK_APPS=("$BROWSER_APP")
+        FLATPAK_APPS=("$BROWSER_APP" "$Torrent_App")
         ;;
 
     kde)
         FLATPAK_APPS=(
             org.gtk.Gtk3theme.Breeze
             "$BROWSER_APP"
+            "$Torrent_App"
         )
         ;;
 
@@ -174,6 +181,7 @@ case "$DESKTOP_ENV" in
             com.github.tchx84.Flatseal
             com.github.PintaProject.Pinta
             "$BROWSER_APP"
+            "$Torrent_App"
         )
         ;;
 esac
@@ -220,6 +228,26 @@ run_as_user flatpak override \
     --no-talk-name='org.gtk.vfs.*' \
     --talk-name=org.freedesktop.portal.Desktop \
     --talk-name=org.freedesktop.ScreenSaver
+
+###############################################
+# Torrent app security overrides
+###############################################
+case "$DESKTOP_ENV" in
+    none|kde|gnome)
+        run_as_user flatpak override \
+            --user \
+            "$Torrent_App" \
+            --nofilesystem=host \
+            --nodevice=all \
+            --nosocket=x11 \
+            --nosocket=fallback-x11 \
+            --nosocket=pcsc \
+            --nosocket=cups \
+            --unshare=ipc \
+            --no-talk-name='org.gtk.vfs.*' \
+            --talk-name=org.freedesktop.ScreenSaver
+        ;;
+esac
 
 ###############################################
 # Finished
