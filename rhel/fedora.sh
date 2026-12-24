@@ -121,6 +121,14 @@ runuser -u "$TARGET_USER" -- touch "$LOG_FILE"
 exec > >(runuser -u "$TARGET_USER" -- tee -a "$LOG_FILE") 2>&1
 
 ###############################################
+# Questions
+###############################################
+source "$GIT_DIR/questions.sh"
+run_installer_questions
+
+export DESKTOP_CHOICE
+
+###############################################
 # System update command
 ###############################################
 bash "$GIT_DIR/update.sh"
@@ -133,14 +141,6 @@ if ! grep -q "^max_parallel_downloads=" /etc/dnf/dnf.conf; then
 fi
 
 dnf upgrade -y --refresh
-
-###############################################
-# Questions
-###############################################
-source "$GIT_DIR/questions.sh"
-run_installer_questions
-
-export DESKTOP_CHOICE
 
 ###############################################
 # Hostname
