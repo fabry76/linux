@@ -76,18 +76,18 @@ runuser -u "$TARGET_USER" -- touch "$LOG_FILE"
 exec > >(runuser -u "$TARGET_USER" -- tee -a "$LOG_FILE") 2>&1
 
 ###############################################
-# System update command
-###############################################
-bash "$GIT_DIR/update.sh"
-apt-get update
-apt-get upgrade -y
-
-###############################################
 # Questions
 ###############################################
 source "$GIT_DIR/questions.sh"
 run_installer_questions
 export DESKTOP_CHOICE
+
+###############################################
+# System update command
+###############################################
+bash "$GIT_DIR/update.sh"
+apt-get update
+apt-get upgrade -y
 
 ###############################################
 # Dependencies for key management & repositories
