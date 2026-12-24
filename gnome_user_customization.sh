@@ -11,7 +11,7 @@ fi
 ###############################################
 # Fedora: extras
 ###############################################
-if [ "$DISTRO" != "ubuntu" ]; then
+if [ "$DISTRO" = "fedora" ]; then
 	ICON_DIR="$HOME/.local/share/icons"
 
 	# Tela icon theme installation
